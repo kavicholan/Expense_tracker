@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+# Local settings, and the Firebase project each person deploys to
+.env*
+!.env.example
+.firebaserc
+.firebase/
+
+# Local tool settings
+.claude/

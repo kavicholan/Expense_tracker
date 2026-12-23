@@ -1,7 +1,76 @@
 # Expense Tracker
 
-A simple app for recording expenses and seeing where the money goes.
+Record daily expenses by picking from dropdowns or typing them. All amounts are in ₹. Built with Next.js, with Firebase for sign-in and storage.
 
-## Status
+On the Home tab, pick what you spent on and how you paid, then enter the amount. **Type it instead** switches to a text box that takes several expenses at once:
 
-Just getting started. There is no code here yet.
+```
+CC 450 groceries, GPay 120 auto, Cash 60 tea
+```
+
+The Home tab shows what was added, today's total, and the month so far as CC | GPay | Cash | Total.
+
+| Tab | What it shows |
+| --- | --- |
+| Home | Totals, the form for adding expenses, and recent entries |
+| Entries | Every entry by day, with search and a payment type filter |
+| Report | Charts, categories, highest day, biggest expenses and the day-by-day table |
+| Months | Closed months with their final reports, and a From and To filter that reports on any dates across all months |
+
+The palette button at the top changes the theme (Avengers, Iron Gold, Shield Blue, Gamma Green, Vibranium or Sunset) and switches between light and dark. Your choice is remembered in that browser.
+
+## What you can type
+
+| Type | What happens |
+| --- | --- |
+| `CC 450 groceries` | Records an expense. Payment types are CC, GPay and Cash. |
+| `yesterday Cash 60 tea`, `12 Dec CC 900 shoes` | Uses that date instead of today. Numeric dates are day first. |
+| `refund 500 shoes CC` | Subtracts a refund. |
+| `report` | Opens the Report tab. |
+| `list` | Opens the Entries tab, which shows each entry's number. |
+| `edit 5 cash 80`, `edit 5 category food` | Changes that entry. `edit 5` alone opens a form. |
+| `delete 5` | Deletes that entry, with an undo button. |
+| `new month` | Shows the final report and starts again from zero. Closed months stay in the Months tab. |
+
+- A missing or unclear amount, payment type or description is asked for, never guessed.
+- A likely duplicate is checked with you first: same day, amount and payment type, with a matching description.
+- Credit card bill payments, transfers between your own accounts and cash withdrawals are not counted.
+- Totals are recalculated from the full list every time, and CC + GPay + Cash is checked against the total.
+
+When you type an expense, its category comes from a word list in [`lib/categories.ts`](lib/categories.ts), which you can add to. No AI service is involved.
+
+## Run it on your computer
+
+You need Node.js 20.9 or later, and Java 21 or later for the local test Firebase.
+
+1. Run `npm install`.
+2. Create `.env.development.local` containing `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true`.
+3. Run `npm run emulators`, and leave it running.
+4. In a second terminal, run `npm run dev` and open http://localhost:3000.
+
+Entries in the local test Firebase are lost when it stops.
+
+## Use your own Firebase project
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com).
+2. Under **Authentication > Sign-in method**, turn on **Google**.
+3. Under **Firestore Database**, create a database in production mode.
+4. Under **Project settings > Your apps**, add a web app. Copy `.env.example` to `.env.local` and fill in the values it shows.
+5. Connect this folder to the project and publish the security rules:
+
+   ```
+   npx firebase login
+   npx firebase use --add
+   npx firebase deploy --only firestore:rules
+   ```
+
+6. Delete `.env.development.local` if you have one, then run `npm run dev`.
+
+The security rules let each person read and change only their own entries.
+
+To put the app online with Firebase Hosting, run `npm run deploy`.
+
+## Tests
+
+- `npm test` checks message reading and totals.
+- `npm run test:rules` checks storage and the security rules. Stop `npm run emulators` first, because it starts its own.

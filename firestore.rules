@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Everything lives under the signed-in person's own document. Anything not
+    // matched here is refused.
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function isDate(value) {
+        return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      }
+
+      function isPeriod(data) {
+        return data.keys().hasOnly(['startsOn', 'closedOn', 'previousId', 'nextNumber'])
+          && data.keys().hasAll(['startsOn', 'closedOn', 'previousId', 'nextNumber'])
+          && isDate(data.startsOn)
+          && (data.closedOn == null || isDate(data.closedOn))
+          && (data.previousId == null || data.previousId is string)
+          && data.nextNumber is int && data.nextNumber >= 1;
+      }
+
+      function isEntry(data) {
+        return data.keys().hasOnly(['number', 'date', 'description', 'category', 'payment', 'kind', 'amount'])
+          && data.keys().hasAll(['number', 'date', 'description', 'category', 'payment', 'kind', 'amount'])
+          && data.number is int && data.number >= 1
+          && isDate(data.date)
+          && data.description is string && data.description.size() > 0 && data.description.size() <= 120
+          && data.category in ['Food', 'Groceries', 'Travel', 'Bills', 'Shopping', 'Health', 'Entertainment', 'Other']
+          && data.payment in ['CC', 'GPay', 'Cash']
+          && data.kind in ['expense', 'refund']
+          && data.amount is int && data.amount > 0 && data.amount <= 100000000000;
+      }
+
+      allow read: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['activePeriodId'])
+        && request.resource.data.activePeriodId is string;
+
+      match /periods/{periodId} {
+        allow read: if isOwner();
+        allow create: if isOwner() && isPeriod(request.resource.data);
+        allow update: if isOwner() && isPeriod(request.resource.data)
+          && request.resource.data.nextNumber >= resource.data.nextNumber;
+        // Only a list that never had an entry can go, which is what undoing "new month" needs.
+        allow delete: if isOwner() && resource.data.nextNumber == 1;
+
+        match /entries/{entryId} {
+          allow read, delete: if isOwner();
+          allow create: if isOwner() && isEntry(request.resource.data);
+          allow update: if isOwner() && isEntry(request.resource.data)
+            && request.resource.data.number == resource.data.number;
+        }
+      }
+    }
+  }
+}
