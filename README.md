@@ -21,6 +21,14 @@ The Home tab shows what was added, today's total, and the month so far as CC | G
 
 The palette button at the top changes the theme (Avengers, Iron Gold, Shield Blue, Gamma Green, Vibranium or Sunset) and switches between light and dark. Your choice is remembered in that browser.
 
+## Install it as an app
+
+- **Computer:** open the site in Chrome and select the install icon at the right end of the address bar.
+- **Android:** open the site in Chrome, then choose **Add to Home screen > Install** from the menu.
+- **iPhone:** open the site in Safari, then choose **Share > Add to Home Screen**.
+
+It needs an internet connection to open.
+
 ## What you can type
 
 | Type | What happens |
@@ -92,6 +100,8 @@ If you already have an account with the same address, open the link in its confi
 5. Leave **Contains secret values** unticked on all of them, or the build fails.
 6. Under **Deploys**, choose **Trigger deploy > Deploy project**. Changed variables only take effect after a new deploy. If the site shows **Connect Firebase**, it was built without them.
 7. New projects can start private. If visitors get a Netlify login page, select **Make public**.
+
+On a free plan, Netlify adds a "Powered by Netlify" badge in the bottom right corner. While it's there, the tabs on phones sit at the top instead of the bottom, so the badge doesn't cover them.
 
 ### Firebase Hosting
 

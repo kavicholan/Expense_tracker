@@ -7,7 +7,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Expense Tracker',
-  description: 'Record daily expenses by typing them',
+  description: 'Track daily expenses by card, Google Pay and cash.',
 };
 
 export const viewport: Viewport = {
