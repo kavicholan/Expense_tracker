@@ -3,6 +3,7 @@ import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
 
 export const usingEmulators = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === 'true';
+export const googleSignIn = process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === 'true';
 
 // Next.js inlines these at build time, so each one has to be written out in full.
 const config = {

@@ -6,7 +6,7 @@ import {
 } from 'firebase/auth';
 import { useRef, useState, type FormEvent } from 'react';
 import { describeError } from '../lib/errors';
-import { firebase, usingEmulators } from '../lib/firebase';
+import { firebase, googleSignIn, usingEmulators } from '../lib/firebase';
 import { Logo } from './Logo';
 
 // The shortest password Firebase accepts.
@@ -69,7 +69,7 @@ export function SignIn() {
       <div className="intro">
         <Logo />
         <h1>Assemble your expenses</h1>
-        <p>Write <q>CC 450 groceries, GPay 120 auto, Cash 60 tea</q> and your totals, categories and monthly report are ready.</p>
+        <p>Track every rupee you spend by card, Google Pay or cash, and see where it goes each month.</p>
       </div>
       <form onSubmit={submit}>
         <label className="field">Email
@@ -97,7 +97,7 @@ export function SignIn() {
           </button>
           {!creating && <button type="button" className="link" disabled={busy} onClick={resetPassword}>Forgot password?</button>}
         </div>
-        {usingEmulators ? (
+        {usingEmulators && (
           <button
             type="button" className="outline"
             onClick={() => run(() => signInWithCredential(
@@ -107,7 +107,8 @@ export function SignIn() {
           >
             Continue with the local test account
           </button>
-        ) : (
+        )}
+        {googleSignIn && !usingEmulators && (
           <button
             type="button" className="outline"
             onClick={() => run(() => signInWithPopup(firebase().auth, new GoogleAuthProvider()))}

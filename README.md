@@ -55,7 +55,7 @@ Entries in the local test Firebase are lost when it stops.
 ## Use your own Firebase project
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com).
-2. Under **Authentication > Sign-in method**, turn on **Email/Password** and **Google**.
+2. Under **Authentication > Sign-in method**, turn on **Email/Password**.
 3. Under **Firestore Database**, create a database in production mode.
 4. Under **Project settings > Your apps**, add a web app. Copy `.env.example` to `.env.local` and fill in the values it shows.
 5. Connect this folder to the project and publish the security rules:
@@ -67,11 +67,19 @@ Entries in the local test Firebase are lost when it stops.
    ```
 
 6. Delete `.env.development.local` if you have one, then run `npm run dev`.
-7. Create an account in the app, or continue with Google.
-
-If you use both ways of signing in with the same address, open the link in the confirmation email first. Otherwise, signing in with Google removes the password.
+7. Create an account in the app.
 
 The security rules let each person read and change only their own entries.
+
+### Google sign-in
+
+**Continue with Google** is off. To turn it on:
+
+1. In the Firebase console, under **Authentication > Sign-in method**, turn on **Google**.
+2. Under **Authentication > Settings > Authorized domains**, add the address your app is on, without `https://`. `localhost` is usually there already.
+3. Set `NEXT_PUBLIC_GOOGLE_SIGN_IN=true` in `.env.local`, or in your host's environment variables, then build or deploy again.
+
+If you already have an account with the same address, open the link in its confirmation email first. Otherwise, signing in with Google removes the password.
 
 ## Put it online
 
@@ -84,7 +92,6 @@ The security rules let each person read and change only their own entries.
 5. Leave **Contains secret values** unticked on all of them, or the build fails.
 6. Under **Deploys**, choose **Trigger deploy > Deploy project**. Changed variables only take effect after a new deploy. If the site shows **Connect Firebase**, it was built without them.
 7. New projects can start private. If visitors get a Netlify login page, select **Make public**.
-8. In the Firebase console, under **Authentication > Settings > Authorized domains**, add your Netlify address without `https://`. Google sign-in needs it.
 
 ### Firebase Hosting
 

@@ -510,7 +510,7 @@ dialog footer .primary { flex: 1; max-width: 240px; }
 html:has(.splash) { scrollbar-gutter: auto; }
 .splash .logo { width: 184px; height: 184px; }
 .splash h1 { font-size: clamp(3rem, 9vw, 5.5rem); font-weight: 650; line-height: 0.95; letter-spacing: 0.02em; text-wrap: balance; }
-.splash p { max-width: 46ch; font-size: 1.125rem; }
+.splash p { max-width: 46ch; font-size: 1.125rem; text-wrap: balance; }
 .splash button { min-height: 52px; padding: 8px 28px; background: var(--ring); color: #1f1408; font-size: 1.0625rem; font-weight: 650; }
 .splash form { display: grid; gap: 14px; width: min(100%, 400px); padding: 24px; border-radius: 12px; background: rgb(4 10 30 / 0.35); text-align: left; }
 .sign-in { grid-template-columns: minmax(0, 480px) 400px; justify-content: center; align-items: center; column-gap: 72px; }
