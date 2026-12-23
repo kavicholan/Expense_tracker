@@ -2,6 +2,8 @@
 
 Record daily expenses by picking from dropdowns or typing them. All amounts are in ₹. Built with Next.js, with Firebase for sign-in and storage.
 
+Open the app: https://expense-tracker-0i0n.netlify.app
+
 On the Home tab, pick what you spent on and how you paid, then enter the amount. **Type it instead** switches to a text box that takes several expenses at once:
 
 ```
@@ -71,7 +73,22 @@ If you use both ways of signing in with the same address, open the link in the c
 
 The security rules let each person read and change only their own entries.
 
-To put the app online with Firebase Hosting, run `npm run deploy`.
+## Put it online
+
+### Netlify
+
+1. Set up your Firebase project as above, including the security rules.
+2. In [Netlify](https://app.netlify.com), import this repository. Keep the build settings it fills in: `npm run build`, publishing `.next`.
+3. Under **Project configuration > Environment variables**, choose **Add a variable > Import from a .env file** and paste the contents of your `.env.local`.
+4. Add one more variable, `SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES`, with your Firebase API key as its value. On paid plans, Netlify stops the build when it finds a Google key, and this one is meant to be in the page.
+5. Leave **Contains secret values** unticked on all of them, or the build fails.
+6. Under **Deploys**, choose **Trigger deploy > Deploy project**. Changed variables only take effect after a new deploy. If the site shows **Connect Firebase**, it was built without them.
+7. New projects can start private. If visitors get a Netlify login page, select **Make public**.
+8. In the Firebase console, under **Authentication > Settings > Authorized domains**, add your Netlify address without `https://`. Google sign-in needs it.
+
+### Firebase Hosting
+
+Run `npm run deploy`. This also publishes the security rules.
 
 ## Tests
 
