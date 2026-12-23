@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, ChartColumn, House, IndianRupee, List, LogOut, X, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ChartColumn, House, List, LogOut, X, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { monthName, toDateString } from '../lib/dates';
 import { describeError } from '../lib/errors';
@@ -16,8 +16,8 @@ import { NOTHING_PICKED, type Picked } from './AddForm';
 import { EditDialog } from './EditDialog';
 import { EntriesTab } from './EntriesTab';
 import { HomeTab, type Result } from './HomeTab';
+import { Logo } from './Logo';
 import { MonthsTab } from './MonthsTab';
-import { Reactor } from './Reactor';
 import { ReportView } from './ReportView';
 import { ThemePicker } from './ThemePicker';
 
@@ -243,7 +243,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
   if (!list) {
     return (
       <main className="splash" aria-busy={!loadError}>
-        <Reactor />
+        <Logo />
         {loadError ? <p role="alert">{loadError}</p> : <p>Loading your entries…</p>}
         {loadError && <button onClick={onSignOut}>Sign out</button>}
       </main>
@@ -267,7 +267,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
   return (
     <div className="app">
       <header className="top">
-        <div className="brand"><span className="logo" aria-hidden="true"><IndianRupee size={17} strokeWidth={2.75} /></span><h1>Expense Tracker</h1></div>
+        <div className="brand"><span className="logo-tile"><Logo /></span><h1>Expense Tracker</h1></div>
         <nav className="tabs" aria-label="Sections">
           {TABS.map(({ id, name, icon: Icon }) => (
             <a key={id} href={`#${id}`} aria-current={tab === id ? 'page' : undefined}>

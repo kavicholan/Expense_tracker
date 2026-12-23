@@ -237,18 +237,26 @@ input::placeholder { color: var(--quiet); opacity: 1; }
 .empty { justify-items: center; text-align: center; padding: 56px 24px; }
 .empty p { max-width: 40ch; }
 
-.logo {
-  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #0a2540;
-  background: radial-gradient(circle closest-side, #fbfeff 45%, var(--core) 60%, #0b1a30 63% 76%, var(--core) 79% 88%, #0b1a30 91%);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--core-deep) 60%, transparent);
-}
-.reactor { width: 148px; height: 148px; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--core) 55%, transparent)); }
-.reactor-ring, .reactor-ticks { stroke: var(--ring); }
-.reactor-rim, .reactor-cells { stroke: var(--core-light); }
-.reactor-mid { stop-color: var(--core); }
-.reactor-deep { stop-color: var(--core-deep); }
-.reactor-ticks { transform-origin: center; animation: spin 60s linear infinite; }
-.reactor-cells { animation: power 4s ease-in-out infinite; }
+.logo { width: 148px; height: 148px; overflow: visible; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--core) 45%, transparent)); }
+.logo-plate { fill: var(--ring); }
+.logo-plate-edge { fill: color-mix(in oklab, var(--ring) 68%, var(--primary)); }
+.logo-light { fill: var(--core-light); }
+.logo-light-edge { fill: color-mix(in oklab, var(--core-light) 35%, var(--core-deep)); }
+/* The plates fly in and lock together. After that the logo hovers, a spark circles the bolt,
+   and every few seconds a charge runs down through the plates and the bolt strikes. */
+.logo { animation: hover 5s ease-in-out infinite; }
+.logo-top { --from: -90px 0; --step: 0; }
+.logo-middle { --from: 90px 0; --step: 1; }
+.logo-bolt { --from: 40px -80px; --step: 2; }
+.logo g { animation: assemble 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(var(--step) * 0.13s) backwards; }
+.logo-flash { fill: #fff; opacity: 0; animation: charge 4s linear calc(1.5s + var(--step) * 0.16s) infinite; }
+.logo-bolt .logo-flash { animation-name: strike; }
+.logo-spark { stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 9 91; animation: circuit 3.2s linear infinite; }
+.splash[aria-busy='true'] .logo g { animation: none; }
+.logo-tile { display: inline-grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; background: var(--fade); }
+.logo-tile .logo { width: 30px; height: 30px; filter: none; }
+.logo-tile :is(svg, g, path) { animation: none; }
+.logo-tile :is(.logo-spark, .logo-flash) { display: none; }
 
 /* ---------- Frame and tabs ---------- */
 
@@ -500,24 +508,43 @@ dialog footer .primary { flex: 1; max-width: 240px; }
   color: #fff; text-align: center;
 }
 html:has(.splash) { scrollbar-gutter: auto; }
-.splash .reactor { width: 184px; height: 184px; }
+.splash .logo { width: 184px; height: 184px; }
 .splash h1 { font-size: clamp(3rem, 9vw, 5.5rem); font-weight: 650; line-height: 0.95; letter-spacing: 0.02em; text-wrap: balance; }
 .splash p { max-width: 46ch; font-size: 1.125rem; }
 .splash button { min-height: 52px; padding: 8px 28px; background: var(--ring); color: #1f1408; font-size: 1.0625rem; font-weight: 650; }
+.splash form { display: grid; gap: 14px; width: min(100%, 400px); padding: 24px; border-radius: 12px; background: rgb(4 10 30 / 0.35); text-align: left; }
+.sign-in { grid-template-columns: minmax(0, 480px) 400px; justify-content: center; align-items: center; column-gap: 72px; }
+.intro { display: grid; justify-items: center; gap: 20px; }
+.sign-in h1 { font-size: 4.5rem; }
+.splash .field, .splash small { color: #fff; }
+.splash small, .splash form p { font-size: 1rem; }
+.splash input { border-color: rgb(255 255 255 / 0.7); background: rgb(4 10 30 / 0.5); color: #fff; color-scheme: dark; }
+.splash button.outline { background: rgb(4 10 30 / 0.35); border: 1px solid rgb(255 255 255 / 0.7); color: #fff; }
+.splash button.link { min-height: 44px; padding: 6px 0; background: none; color: #fff; font-size: 1rem; font-weight: 550; text-decoration: underline; }
+.sign-in-links { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 20px; }
 .splash :focus-visible { outline-color: #fff; }
 .splash code { padding: 1px 6px; border-radius: 6px; background: rgb(0 0 0 / 0.25); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-@keyframes power { 50% { opacity: 0.85; } }
+@keyframes assemble { from { opacity: 0; translate: var(--from); } }
+@keyframes hover { 50% { translate: 0 -6px; } }
+@keyframes charge { 4% { opacity: 0.75; } 12% { opacity: 0; } }
+@keyframes strike { 3% { opacity: 1; } 7% { opacity: 0.15; } 10% { opacity: 0.9; } 22% { opacity: 0; } }
+@keyframes circuit { from { stroke-dashoffset: 100; } }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 /* ---------- Narrower screens ---------- */
 
 @media (max-width: 860px) {
+  .sign-in { grid-template-columns: minmax(0, 1fr); }
+  .intro { gap: 14px; }
+  .splash form { padding: 16px; }
+  .sign-in .logo { width: 112px; height: 112px; }
+  .sign-in h1 { font-size: 3rem; }
   .home, .report-top { grid-template-columns: minmax(0, 1fr); }
   .hero { grid-template-columns: minmax(0, 1fr) auto; gap: 20px; padding: 24px; }
   .hero-main { grid-area: 1 / 1; }
-  .hero .reactor { grid-area: 1 / 2; width: 116px; height: 116px; }
+  .hero .logo { grid-area: 1 / 2; width: 116px; height: 116px; }
   .hero dl { grid-column: 1 / -1; }
 }
 
@@ -566,7 +593,7 @@ html:has(.splash) { scrollbar-gutter: auto; }
   .card h2 { font-size: 1.4375rem; }
   /* One row per payment type, so a long amount never breaks. */
   .hero dl { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 8px 16px; border-radius: 8px; background: rgb(4 10 30 / 0.42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
-  .hero .reactor { width: 92px; height: 92px; }
+  .hero .logo { width: 92px; height: 92px; }
   .hero dl > div { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-radius: 0; background: none; box-shadow: none; }
   .hero dt { font-size: 1rem; }
   dialog form { padding: 20px 18px; }
@@ -574,8 +601,15 @@ html:has(.splash) { scrollbar-gutter: auto; }
   .field-pair input, .field-pair select { padding-inline: 11px; }
 }
 
+/* Keeps the whole sign-in form in view on short screens. */
+@media (max-width: 860px) and (max-height: 800px) {
+  .sign-in .logo, .intro p { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::backdrop { animation-duration: 0.01ms !important; transition: none !important; }
   .spinner { animation-duration: 2s !important; }
-  .reactor-ticks, .reactor-cells { animation: none; }
+  .logo, .logo g, .logo path { animation: none; }
+  .logo-spark, .logo-flash { display: none; }
+  .logo > * { animation: none; }
 }

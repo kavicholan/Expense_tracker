@@ -9,7 +9,7 @@ import type { Question } from '../lib/parse';
 import { PAYMENT_NAMES, PAYMENTS, type Entry, type EntryFields } from '../lib/types';
 import { AddForm, type Picked } from './AddForm';
 import { EntryList } from './EntryList';
-import { Reactor } from './Reactor';
+import { Logo } from './Logo';
 
 export interface Result {
   added: Entry[];
@@ -74,7 +74,7 @@ export function HomeTab(props: {
   return (
     <div className="home">
       <section className="hero" aria-label="Totals">
-        <Reactor />
+        <Logo />
         <div className="hero-main">
           <p>{monthName(today)}, so far</p>
           <p className="hero-total" style={{ '--length': rupees(totals.total).length } as CSSProperties}>{rupees(totals.total)}</p>

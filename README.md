@@ -53,7 +53,7 @@ Entries in the local test Firebase are lost when it stops.
 ## Use your own Firebase project
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com).
-2. Under **Authentication > Sign-in method**, turn on **Google**.
+2. Under **Authentication > Sign-in method**, turn on **Email/Password** and **Google**.
 3. Under **Firestore Database**, create a database in production mode.
 4. Under **Project settings > Your apps**, add a web app. Copy `.env.example` to `.env.local` and fill in the values it shows.
 5. Connect this folder to the project and publish the security rules:
@@ -65,6 +65,9 @@ Entries in the local test Firebase are lost when it stops.
    ```
 
 6. Delete `.env.development.local` if you have one, then run `npm run dev`.
+7. Create an account in the app, or continue with Google.
+
+If you use both ways of signing in with the same address, open the link in the confirmation email first. Otherwise, signing in with Google removes the password.
 
 The security rules let each person read and change only their own entries.
 
