@@ -393,7 +393,7 @@ button.answer:hover:not(:disabled) { background: var(--gradient); color: var(--o
 .gpay, option[value='GPay']::before { background: var(--gpay); }
 .cash, option[value='Cash']::before { background: var(--cash); }
 
-/* Cut stones: soul, time, space, mind, reality and power, then arc light and steel.
+/* Cut stones: soul, time, space, mind, reality and power, then arc light, rose and steel.
    The icon and the written name say which category it is. The colour is only a help. */
 .category-icon { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; clip-path: var(--hexagon); color: #fff; }
 .category-icon::before {
@@ -408,6 +408,7 @@ button.answer:hover:not(:disabled) { background: var(--gradient); color: var(--o
 .category-icon.shopping, option[value='Shopping']::before { background: linear-gradient(135deg, #dc3340, #8e1023); }
 .category-icon.health, option[value='Health']::before { background: linear-gradient(135deg, #1593b5, #0b5f80); }
 .category-icon.entertainment, option[value='Entertainment']::before { background: linear-gradient(135deg, #8a55dd, #5526a3); }
+.category-icon.lend, option[value='Lend']::before { background: linear-gradient(135deg, #d4488f, #8a1f5f); }
 .category-icon.other, option[value='Other']::before { background: linear-gradient(135deg, #6f7d99, #434e68); }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; }

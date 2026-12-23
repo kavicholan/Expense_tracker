@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  Car, Clapperboard, HeartPulse, Pencil, ReceiptText, Shapes, ShoppingBag, ShoppingBasket, Trash2, Utensils,
+  Car, Clapperboard, HandCoins, HeartPulse, Pencil, ReceiptText, Shapes, ShoppingBag, ShoppingBasket, Trash2, Utensils,
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -17,6 +17,7 @@ const ICONS: Record<Category, LucideIcon> = {
   Shopping: ShoppingBag,
   Health: HeartPulse,
   Entertainment: Clapperboard,
+  Lend: HandCoins,
   Other: Shapes,
 };
 

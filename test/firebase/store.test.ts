@@ -9,7 +9,7 @@ import {
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { totalsOf } from '../../lib/ledger';
 import { createStore, type Snapshot } from '../../lib/store';
-import type { EntryFields } from '../../lib/types';
+import { CATEGORIES, type EntryFields } from '../../lib/types';
 
 const TODAY = '2026-12-23';
 let env: RulesTestEnvironment;
@@ -169,6 +169,12 @@ describe('security rules', () => {
     }
     const [entry] = await store.add(periodId, [tea]);
     await assertFails(updateDoc(doc(entries, entry.id), { number: 50 }));
+  });
+
+  test('the rules accept every category the app offers', async () => {
+    const { db, periodId } = await setUp();
+    const entries = collection(db, 'users', 'asha', 'periods', periodId, 'entries');
+    for (const category of CATEGORIES) await assertSucceeds(setDoc(doc(entries), { ...tea, category, number: 1 }));
   });
 
   test('a delete record needs a whole entry and the real time', async () => {

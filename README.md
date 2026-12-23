@@ -44,6 +44,7 @@ It needs an internet connection to open.
 
 - A missing or unclear amount, payment type or description is asked for, never guessed.
 - A likely duplicate is checked with you first: same day, amount and payment type, with a matching description.
+- Money you lend goes under **Lend** and counts in your totals. When it's paid back, record it as a refund, such as `refund 500 lend GPay`.
 - Credit card bill payments, transfers between your own accounts and cash withdrawals are not counted.
 - Deleted entries are kept with the date and time they were deleted, and don't count in totals. **Deleted** on the Entries tab lists them and can restore them. After `new month`, they are listed under that month's final report and can't be restored.
 - Totals are recalculated from the full list every time, and CC + GPay + Cash is checked against the total.

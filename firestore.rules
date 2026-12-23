@@ -32,7 +32,7 @@ service cloud.firestore {
           && data.number is int && data.number >= 1
           && isDate(data.date)
           && data.description is string && data.description.size() > 0 && data.description.size() <= 120
-          && data.category in ['Food', 'Groceries', 'Travel', 'Bills', 'Shopping', 'Health', 'Entertainment', 'Other']
+          && data.category in ['Food', 'Groceries', 'Travel', 'Bills', 'Shopping', 'Health', 'Entertainment', 'Lend', 'Other']
           && data.payment in ['CC', 'GPay', 'Cash']
           && data.kind in ['expense', 'refund']
           && data.amount is int && data.amount > 0 && data.amount <= 100000000000;

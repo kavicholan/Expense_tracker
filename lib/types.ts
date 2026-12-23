@@ -8,7 +8,7 @@ export const PAYMENT_NAMES: Record<Payment, string> = {
 };
 
 export const CATEGORIES = [
-  'Food', 'Groceries', 'Travel', 'Bills', 'Shopping', 'Health', 'Entertainment', 'Other',
+  'Food', 'Groceries', 'Travel', 'Bills', 'Shopping', 'Health', 'Entertainment', 'Lend', 'Other',
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 

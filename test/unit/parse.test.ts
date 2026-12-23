@@ -48,6 +48,8 @@ describe('entries', () => {
     ['cash 40 bread and butter', '12-23 Cash 40 Bread and butter [Groceries]'],
     ['gpay 300 phone bill', '12-23 GPay 300 Phone bill [Bills]'],
     ['cc 350 movie tickets', '12-23 CC 350 Movie tickets [Entertainment]'],
+    ['gpay 500 lent to Ravi', '12-23 GPay 500 Lent to Ravi [Lend]'],
+    ['cash 300 lent Ravi for lunch', '12-23 Cash 300 Lent Ravi for lunch [Lend]'],
     ['gpay 70 qwerty', '12-23 GPay 70 Qwerty [Other]'],
   ])('%s', (message, expected) => expect(read(message)).toEqual([expected]));
 
@@ -225,6 +227,7 @@ describe('commands', () => {
     ['yesterday', { date: '2026-12-22' }],
     ['category food', { category: 'Food' }],
     ['Health', { category: 'Health' }],
+    ['category lend', { category: 'Lend' }],
     ['team lunch', { description: 'Team lunch', category: 'Food' }],
     ['description 2 idli', { description: '2 idli', category: 'Food' }],
     ['cc 500 groceries 5 Dec', { payment: 'CC', amount: 50000, category: 'Groceries', date: '2026-12-05' }],

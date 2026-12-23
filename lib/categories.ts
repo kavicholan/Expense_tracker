@@ -1,7 +1,7 @@
 import { CATEGORIES, type Category } from './types';
 
 /** Words that decide the category. Add your own here. */
-const KEYWORDS: Record<Exclude<Category, 'Other'>, string> = {
+const KEYWORDS: Record<Exclude<Category, 'Lend' | 'Other'>, string> = {
   Food: `food, tea, chai, coffee, lunch, dinner, breakfast, brunch, snack, tiffin, meal, juice, restaurant,
     hotel food, cafe, canteen, mess, swiggy, zomato, eatsure, dominos, pizza, burger, sandwich, biryani, dosa,
     idli, vada, puri, poori, parotta, paratha, chapati, roti, naan, curry, thali, noodles, fried rice, momos,
@@ -32,6 +32,9 @@ const KEYWORDS: Record<Exclude<Category, 'Other'>, string> = {
     bowling, turf, cricket, party, pub, amusement park, museum, zoo`,
 };
 
+/** Money lent is a loan whatever it was for, so this comes before the words above. */
+const LENDING = /\b(?:lend(?:s|ed|ing)?|lent)\b/;
+
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const MATCHERS = Object.entries(KEYWORDS).flatMap(([category, list]) =>
@@ -52,6 +55,7 @@ const MATCHERS = Object.entries(KEYWORDS).flatMap(([category, list]) =>
  */
 export function categorize(description: string): Category {
   const text = description.toLowerCase();
+  if (LENDING.test(text)) return 'Lend';
   let best: { category: Category; words: number; end: number; length: number } | null = null;
   for (const { category, words, length, pattern } of MATCHERS) {
     for (const match of text.matchAll(pattern)) {
