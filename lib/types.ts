@@ -32,6 +32,12 @@ export interface Entry extends EntryFields {
   number: number;
 }
 
+/** A deleted entry. It no longer counts, and is kept so it can be looked up or put back. */
+export interface DeletedEntry extends Entry {
+  /** When it was deleted, in milliseconds. */
+  deletedAt: number;
+}
+
 /** One run of the tracker, from "new month" to the next "new month". */
 export interface Period {
   id: string;

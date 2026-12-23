@@ -383,8 +383,10 @@ button.answer:hover:not(:disabled) { background: var(--gradient); color: var(--o
 .entry-text { flex: 1; min-width: 0; display: grid; }
 .entry-name { font-weight: 550; overflow-wrap: anywhere; }
 .entry-money { display: grid; justify-items: end; }
+.entry-money s { color: var(--quiet); }
+.entry-money .link { margin-right: -10px; }
 .entry-actions { display: flex; margin-right: -10px; }
-.tag { margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: var(--soft); color: var(--quiet); font-size: 0.8125rem; font-style: normal; }
+.tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: var(--soft); color: var(--quiet); font-size: 0.8125rem; font-style: normal; white-space: nowrap; }
 .payment { display: inline-flex; align-items: center; gap: 6px; color: var(--quiet); font-size: 0.9375rem; white-space: nowrap; }
 .dot { width: 9px; height: 9px; border-radius: 50%; }
 .cc, option[value='CC']::before { background: var(--cc); }
@@ -409,6 +411,8 @@ button.answer:hover:not(:disabled) { background: var(--gradient); color: var(--o
 .category-icon.other, option[value='Other']::before { background: linear-gradient(135deg, #6f7d99, #434e68); }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; }
+.list-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -8px 0; }
+.list-summary .link { flex-shrink: 0; margin-right: -10px; }
 .search { position: relative; flex: 1 1 260px; }
 .search svg { position: absolute; left: 16px; top: 15px; color: var(--quiet); pointer-events: none; }
 .search input { padding-left: 44px; }

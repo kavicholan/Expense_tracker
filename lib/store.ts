@@ -1,13 +1,14 @@
 import {
-  collection, doc, getDocs, getDocsFromServer, onSnapshot, orderBy, query, runTransaction, where,
+  collection, doc, getDocs, getDocsFromServer, onSnapshot, orderBy, query, runTransaction, serverTimestamp, where,
   type DocumentSnapshot, type Firestore, type Transaction,
 } from 'firebase/firestore';
-import type { Entry, EntryFields, Period } from './types';
+import type { DeletedEntry, Entry, EntryFields, Period } from './types';
 
 /*
  * users/{uid}                            { activePeriodId }
  * users/{uid}/periods/{id}               one list, from "new month" to "new month"
  * users/{uid}/periods/{id}/entries/{id}  one expense or refund
+ * users/{uid}/periods/{id}/deleted/{id}  a deleted entry under its old id, with deletedAt
  *
  * Every write is a transaction. Transactions need a connection, so a save either
  * finishes or fails visibly instead of waiting unseen on the device.
@@ -16,6 +17,8 @@ import type { Entry, EntryFields, Period } from './types';
 export interface Snapshot {
   period: Period;
   entries: Entry[];
+  /** Newest deletion first. */
+  deleted: DeletedEntry[];
 }
 
 export class ListChangedError extends Error {
@@ -31,6 +34,9 @@ const toPeriod = (snapshot: DocumentSnapshot): Period => {
 
 const toEntry = (snapshot: DocumentSnapshot) => ({ id: snapshot.id, ...snapshot.data() }) as Entry;
 
+const toDeleted = (snapshot: DocumentSnapshot): DeletedEntry =>
+  ({ ...toEntry(snapshot), deletedAt: snapshot.data()!.deletedAt.toMillis() });
+
 const toFields = ({ date, description, category, payment, kind, amount }: EntryFields): EntryFields =>
   ({ date, description, category, payment, kind, amount });
 
@@ -40,6 +46,8 @@ export function createStore(db: Firestore, uid: string) {
   const periodDoc = (id: string) => doc(periods, id);
   const entriesOf = (periodId: string) => collection(periodDoc(periodId), 'entries');
   const byNumber = (periodId: string) => query(entriesOf(periodId), orderBy('number'));
+  const deletedOf = (periodId: string) => collection(periodDoc(periodId), 'deleted');
+  const newestDeleted = (periodId: string) => query(deletedOf(periodId), orderBy('deletedAt', 'desc'));
 
   async function requireActive(tx: Transaction, periodId: string) {
     const snapshot = await tx.get(user);
@@ -72,8 +80,9 @@ export function createStore(db: Firestore, uid: string) {
         stopPeriod();
         let period: Period | null = null;
         let entries: Entry[] | null = null;
+        let deleted: DeletedEntry[] = [];
         const emit = () => {
-          if (period && entries) onChange({ period, entries });
+          if (period && entries) onChange({ period, entries, deleted });
         };
         const stops = [
           onSnapshot(periodDoc(id), (s) => {
@@ -83,6 +92,10 @@ export function createStore(db: Firestore, uid: string) {
           }, onError),
           onSnapshot(byNumber(id), (s) => {
             entries = s.docs.map(toEntry);
+            emit();
+          }, onError),
+          onSnapshot(newestDeleted(id), (s) => {
+            deleted = s.docs.map(toDeleted);
             emit();
           }, onError),
         ];
@@ -97,6 +110,9 @@ export function createStore(db: Firestore, uid: string) {
     /** The full list as stored, for recalculating totals after a change. */
     readEntries: async (periodId: string): Promise<Entry[]> =>
       (await getDocsFromServer(byNumber(periodId))).docs.map(toEntry),
+
+    readDeleted: async (periodId: string): Promise<DeletedEntry[]> =>
+      (await getDocsFromServer(newestDeleted(periodId))).docs.map(toDeleted),
 
     add: (periodId: string, items: EntryFields[]) => runTransaction(db, async (tx) => {
       await requireActive(tx, periodId);
@@ -121,17 +137,23 @@ export function createStore(db: Firestore, uid: string) {
       return { before, after };
     }),
 
+    /** Takes the entry off the list and records it as deleted, or does neither. */
     remove: (periodId: string, entryId: string) => runTransaction(db, async (tx) => {
       await requireActive(tx, periodId);
       const entry = await requireEntry(tx, periodId, entryId);
       tx.delete(doc(entriesOf(periodId), entryId));
+      tx.set(doc(deletedOf(periodId), entryId), { ...toFields(entry), number: entry.number, deletedAt: serverTimestamp() });
       return entry;
     }),
 
     /** Puts a deleted entry back under its old number. */
-    restore: (periodId: string, entry: Entry) => runTransaction(db, async (tx) => {
+    restore: (periodId: string, entryId: string) => runTransaction(db, async (tx) => {
       await requireActive(tx, periodId);
-      tx.set(doc(entriesOf(periodId), entry.id), { ...toFields(entry), number: entry.number });
+      const record = await tx.get(doc(deletedOf(periodId), entryId));
+      if (!record.exists()) throw new ListChangedError('That entry was already restored.');
+      const entry = toEntry(record);
+      tx.set(doc(entriesOf(periodId), entryId), { ...toFields(entry), number: entry.number });
+      tx.delete(record.ref);
     }),
 
     /** Closes the list and starts an empty one. The closed list is kept. */

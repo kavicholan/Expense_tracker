@@ -36,6 +36,12 @@ export function shortDate(date: string, today: string): string {
   return date.slice(0, 4) === today.slice(0, 4) ? text : `${text} ${y}`;
 }
 
+/** "23 Dec, 4:15 pm" in local time. */
+export function dateAndTime(time: number, today: string): string {
+  const at = new Date(time);
+  return `${shortDate(toDateString(at), today)}, ${at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
+}
+
 export function monthName(date: string): string {
   const [y, m] = parts(date);
   return `${LONG_MONTHS[m - 1]} ${y}`;

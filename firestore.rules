@@ -22,9 +22,13 @@ service cloud.firestore {
           && data.nextNumber is int && data.nextNumber >= 1;
       }
 
-      function isEntry(data) {
-        return data.keys().hasOnly(['number', 'date', 'description', 'category', 'payment', 'kind', 'amount'])
-          && data.keys().hasAll(['number', 'date', 'description', 'category', 'payment', 'kind', 'amount'])
+      function entryFields() {
+        return ['number', 'date', 'description', 'category', 'payment', 'kind', 'amount'];
+      }
+
+      function isEntry(data, fields) {
+        return data.keys().hasOnly(fields)
+          && data.keys().hasAll(fields)
           && data.number is int && data.number >= 1
           && isDate(data.date)
           && data.description is string && data.description.size() > 0 && data.description.size() <= 120
@@ -49,9 +53,17 @@ service cloud.firestore {
 
         match /entries/{entryId} {
           allow read, delete: if isOwner();
-          allow create: if isOwner() && isEntry(request.resource.data);
-          allow update: if isOwner() && isEntry(request.resource.data)
+          allow create: if isOwner() && isEntry(request.resource.data, entryFields());
+          allow update: if isOwner() && isEntry(request.resource.data, entryFields())
             && request.resource.data.number == resource.data.number;
+        }
+
+        // The delete history. Restoring an entry takes its record out again.
+        match /deleted/{entryId} {
+          allow read, delete: if isOwner();
+          allow create, update: if isOwner()
+            && isEntry(request.resource.data, entryFields().concat(['deletedAt']))
+            && request.resource.data.deletedAt == request.time;
         }
       }
     }

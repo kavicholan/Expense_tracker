@@ -6,7 +6,8 @@ import { shortDate } from '../lib/dates';
 import { describeError } from '../lib/errors';
 import { entriesBetween } from '../lib/ledger';
 import type { Store } from '../lib/store';
-import type { Entry, Period } from '../lib/types';
+import type { DeletedEntry, Entry, Period } from '../lib/types';
+import { DeletedList } from './DeletedList';
 import { EntryList } from './EntryList';
 import { ReportView } from './ReportView';
 
@@ -26,7 +27,7 @@ export function MonthsTab({ store, entries, today, selected, onSelect }: {
   onSelect: (periodId: string | null) => void;
 }) {
   const [periods, setPeriods] = useState<Period[] | null>(null);
-  const [report, setReport] = useState<{ id: string; entries: Entry[] } | null>(null);
+  const [report, setReport] = useState<{ id: string; entries: Entry[]; deleted: DeletedEntry[] } | null>(null);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [closedEntries, setClosedEntries] = useState<Entry[] | null>(null);
@@ -54,8 +55,8 @@ export function MonthsTab({ store, entries, today, selected, onSelect }: {
   useEffect(() => {
     if (!selected) return undefined;
     let current = true;
-    store.readEntries(selected)
-      .then((entries) => { if (current) { setReport({ id: selected, entries }); setError(''); } })
+    Promise.all([store.readEntries(selected), store.readDeleted(selected)])
+      .then(([entries, deleted]) => { if (current) { setReport({ id: selected, entries, deleted }); setError(''); } })
       .catch((e) => { if (current) setError(describeError(e)); });
     return () => { current = false; };
   }, [store, selected]);
@@ -66,7 +67,12 @@ export function MonthsTab({ store, entries, today, selected, onSelect }: {
     return (
       <div className="stack">
         <button className="link back" onClick={() => onSelect(null)}><ArrowLeft size={17} aria-hidden="true" />All months</button>
-        {report?.id === selected ? <ReportView entries={report.entries} today={today} /> : <p className="quiet">Loading the report…</p>}
+        {report?.id !== selected ? <p className="quiet">Loading the report…</p> : (
+          <>
+            <ReportView entries={report.entries} today={today} />
+            {report.deleted.length > 0 && <DeletedList entries={report.deleted} today={today} />}
+          </>
+        )}
       </div>
     );
   }

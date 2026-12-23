@@ -15,7 +15,7 @@ The Home tab shows what was added, today's total, and the month so far as CC | G
 | Tab | What it shows |
 | --- | --- |
 | Home | Totals, the form for adding expenses, and recent entries |
-| Entries | Every entry by day, with search and a payment type filter |
+| Entries | Every entry by day, with search, a payment type filter and the delete history |
 | Report | Charts, categories, highest day, biggest expenses and the day-by-day table |
 | Months | Closed months with their final reports, and a From and To filter that reports on any dates across all months |
 
@@ -39,12 +39,13 @@ It needs an internet connection to open.
 | `report` | Opens the Report tab. |
 | `list` | Opens the Entries tab, which shows each entry's number. |
 | `edit 5 cash 80`, `edit 5 category food` | Changes that entry. `edit 5` alone opens a form. |
-| `delete 5` | Deletes that entry, with an undo button. |
+| `delete 5` | Deletes that entry, with an undo button. It stays in the delete history. |
 | `new month` | Shows the final report and starts again from zero. Closed months stay in the Months tab. |
 
 - A missing or unclear amount, payment type or description is asked for, never guessed.
 - A likely duplicate is checked with you first: same day, amount and payment type, with a matching description.
 - Credit card bill payments, transfers between your own accounts and cash withdrawals are not counted.
+- Deleted entries are kept with the date and time they were deleted, and don't count in totals. **Deleted** on the Entries tab lists them and can restore them. After `new month`, they are listed under that month's final report and can't be restored.
 - Totals are recalculated from the full list every time, and CC + GPay + Cash is checked against the total.
 
 When you type an expense, its category comes from a word list in [`lib/categories.ts`](lib/categories.ts), which you can add to. No AI service is involved.
@@ -78,6 +79,8 @@ Entries in the local test Firebase are lost when it stops.
 7. Create an account in the app.
 
 The security rules let each person read and change only their own entries.
+
+Whenever `firestore.rules` changes, publish it before the new version of the app goes online. Without the current rules, deleting an entry fails and nothing is changed.
 
 ### Google sign-in
 

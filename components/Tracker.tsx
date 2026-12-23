@@ -114,17 +114,15 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
     }
   };
 
+  const restore = async (periodId: string, entry: Entry): Promise<Notice> => {
+    await store.restore(periodId, entry.id);
+    return { text: `Restored ${summary(entry)}.`, showTotal: true };
+  };
+
   const remove = async (periodId: string, entry: Entry): Promise<Notice> => {
     const removed = await store.remove(periodId, entry.id);
     setResult(null);
-    return {
-      text: `Deleted ${summary(removed)}.`,
-      showTotal: true,
-      undo: async () => {
-        await store.restore(periodId, removed);
-        return { text: `Restored ${summary(removed)}.`, showTotal: true };
-      },
-    };
+    return { text: `Deleted ${summary(removed)}.`, showTotal: true, undo: () => restore(periodId, removed) };
   };
 
   const edit = async (periodId: string, entryId: string, changes: Partial<EntryFields>): Promise<Notice> => {
@@ -250,7 +248,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
     );
   }
 
-  const { period, entries } = list;
+  const { period, entries, deleted } = list;
   const now = today();
   const latest = entries.reduce((max, e) => (e.date > max ? e.date : max), '');
   const monthIsOver = latest !== '' && latest.slice(0, 7) < now.slice(0, 7);
@@ -295,7 +293,12 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
             onEdit={openEditor} onDelete={deleteEntry}
           />
         )}
-        {tab === 'entries' && <EntriesTab entries={entries} today={now} busy={busy} onEdit={openEditor} onDelete={deleteEntry} />}
+        {tab === 'entries' && (
+          <EntriesTab
+            entries={entries} deleted={deleted} today={now} busy={busy} onEdit={openEditor} onDelete={deleteEntry}
+            onRestore={(entry) => { void attempt(() => restore(period.id, entry)); }}
+          />
+        )}
         {tab === 'report' && (entries.length > 0
           ? <ReportView entries={entries} today={now} action={newMonthButton} />
           : (
