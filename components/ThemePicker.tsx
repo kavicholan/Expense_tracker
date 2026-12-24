@@ -10,6 +10,12 @@ const THEMES = [
   { id: 'shield', name: 'Shield Blue' },
   { id: 'gamma', name: 'Gamma Green' },
   { id: 'vibranium', name: 'Vibranium' },
+  { id: 'spider', name: 'Web Slinger' },
+  { id: 'thunder', name: 'Thunder' },
+  { id: 'mystic', name: 'Mystic Arts' },
+  { id: 'knight', name: 'Dark Knight' },
+  { id: 'cosmic', name: 'Cosmic' },
+  { id: 'widow', name: 'Black Widow' },
   { id: 'sunset', name: 'Sunset' },
 ];
 const MODES = [{ id: 'auto', name: 'Auto' }, { id: 'light', name: 'Light' }, { id: 'dark', name: 'Dark' }];
@@ -41,7 +47,7 @@ export function ThemePicker() {
           {THEMES.map(({ id, name }) => (
             <label key={id}>
               <input className="sr-only" type="radio" name="theme" checked={theme === id} onChange={() => setTheme(id)} />
-              <span className="swatch" data-theme={id}><i />{theme === id && <Check size={18} strokeWidth={3} aria-hidden="true" />}</span>
+              <span className="swatch" data-theme={id}><i className="emblem" />{theme === id && <Check size={20} strokeWidth={3} aria-hidden="true" />}</span>
               {name}
             </label>
           ))}

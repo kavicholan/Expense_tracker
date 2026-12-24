@@ -2,7 +2,9 @@
 
 /*
  * Each theme sets its own colours. The greys are worked out below from its hue (--h)
- * at fixed lightness, so text stays readable in every theme. To add one, copy a block
+ * at fixed lightness, so text stays readable in every theme. A --tint below 1 makes
+ * them more neutral, and --pattern replaces the hexagons at the top of the page. The
+ * --emblem is a shape drawn for this app, used as a stencil on the buttons. To add one, copy a block
  * and list it in components/ThemePicker.tsx.
  */
 :root { color-scheme: light dark; }
@@ -12,6 +14,7 @@
 :root {
   --hexagon: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
   --brackets: block;
+  --tint: 1;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66v34' fill='none' stroke='%235f8fd8' stroke-opacity='.16'/%3E%3C/svg%3E");
 }
 
@@ -29,6 +32,7 @@
   --core-light: #a5ecff;
   --core: #8be4ff;
   --core-deep: #1fa8e0;
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 4l17.3 10v20L24 44 6.7 34V14z' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M28 11L15 26.5h7.5L20 37l13-15.5h-7.5z'/%3E%3C/svg%3E");
 }
 
 /* Crimson armour with gold plates. */
@@ -45,6 +49,7 @@
   --core-light: #a5ecff;
   --core: #8be4ff;
   --core-deep: #1fa8e0;
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='19' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='butt' stroke-linejoin='round' stroke-dasharray='11.9 3.02'/%3E%3Ccircle cx='24' cy='24' r='10.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3C/svg%3E");
 }
 
 /* Star-spangled blue, red and silver. */
@@ -61,6 +66,7 @@
   --core-light: #dbe8ff;
   --core: #b9d2ff;
   --core-deep: #4a86ea;
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 3c5.5 3.7 11.5 5.2 18 5.2C42 26 37.5 38 24 45 10.5 38 6 26 6 8.2 12.5 8.2 18.5 6.7 24 3zM24 10.5L26.8 18.1L34.9 18.4L28.6 23.5L30.8 31.3L24 26.8L17.2 31.3L19.4 23.5L13.1 18.4L21.2 18.1z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
 
 /* Radioactive green and torn purple. */
@@ -77,6 +83,7 @@
   --core-light: #c4ffd6;
   --core: #8ff5ae;
   --core-deep: #25b35a;
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='7' y='10' width='7.5' height='15' rx='3.5'/%3E%3Crect x='15.7' y='7.5' width='7.5' height='17.5' rx='3.5'/%3E%3Crect x='24.4' y='7.5' width='7.5' height='17.5' rx='3.5'/%3E%3Crect x='33.1' y='10' width='7.5' height='15' rx='3.5'/%3E%3Cpath d='M7 27h22.5a5 5 0 0 1 0 10H25v-3.2h4.2a1.8 1.8 0 0 0 0-3.6H10.5z'/%3E%3Cpath d='M7.6 30.5L22 32.5V39h11c4.5-1 7.6-5 7.6-12h-4.2c.6 8-3 12-8.4 12H34v5H14v-5c-4-2-6-5-6.4-8.5z'/%3E%3C/svg%3E");
 }
 
 /* Black, violet and polished metal. */
@@ -93,6 +100,120 @@
   --core-light: #e3d6ff;
   --core: #c6adff;
   --core-deep: #8252e6;
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M15 3C12 18 8 32 1 45 16 37 23 19 15 3z'/%3E%3Cpath d='M27 3C24 18 20 32 13 45 28 37 35 19 27 3z'/%3E%3Cpath d='M39 3C36 18 32 32 25 45 40 37 47 19 39 3z'/%3E%3C/svg%3E");
+}
+
+/* Bright red and blue, over a spider's web. */
+[data-theme='spider'] {
+  --h: 18;
+  --primary: #d0142c;
+  --gradient: linear-gradient(120deg, #d0142c, #a3123f 55%, #2347a8);
+  --on: #fff;
+  --fade: linear-gradient(105deg, #b30f22, #c9182c 40%, #3a2a8c 74%, #1446a8);
+  --accent: light-dark(#1a55c0, #7db4ff);
+  --mark: light-dark(#cf2036, #f0505f);
+  --trim: light-dark(#2563c9, #4f93ff);
+  --ring: #e3ecff;
+  --core-light: #cfe8ff;
+  --core: #9fd0ff;
+  --core-deep: #2f8cf0;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' fill='none' stroke='%23e0565f' stroke-opacity='.2'%3E%3Cpath d='M0 70h140M70 0v140M0 0l140 140M140 0L0 140M90 70Q84 76 84 84Q76 84 70 90Q64 84 56 84Q56 76 50 70Q56 64 56 56Q64 56 70 50Q76 56 84 56Q84 64 90 70M110 70Q98 82 98 98Q82 98 70 110Q58 98 42 98Q42 82 30 70Q42 58 42 42Q58 42 70 30Q82 42 98 42Q98 58 110 70M130 70Q112 87 112 112Q87 112 70 130Q53 112 28 112Q28 87 10 70Q28 53 28 28Q53 28 70 10Q87 28 112 28Q112 53 130 70'/%3E%3C/svg%3E");
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cellipse cx='24' cy='30' rx='6.5' ry='9.5'/%3E%3Ccircle cx='24' cy='16.5' r='4.8'/%3E%3Cpath d='M20 18.5L11.5 14 9 5M18.5 22.5L8 20.5 3.5 13M18.5 28L8 30 4 38M20 33.5L12.5 37 10.5 45' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cg transform='matrix(-1 0 0 1 48 0)'%3E%3Cpath d='M20 18.5L11.5 14 9 5M18.5 22.5L8 20.5 3.5 13M18.5 28L8 30 4 38M20 33.5L12.5 37 10.5 45' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Storm-grey steel, split by yellow lightning. */
+[data-theme='thunder'] {
+  --h: 240;
+  --tint: 0.6;
+  --primary: #3a6485;
+  --gradient: linear-gradient(120deg, #3f6b8c, #23425c);
+  --on: #fff;
+  --fade: linear-gradient(105deg, #101a26, #27435a 45%, #47697f 76%, #2a3f57);
+  --accent: light-dark(#225d84, #8fd6ff);
+  --mark: light-dark(#2f7fae, #49a9dc);
+  --trim: light-dark(#b88a00, #ffe14d);
+  --ring: #dfe7ee;
+  --core-light: #fff09a;
+  --core: #ffe466;
+  --core-deep: #f2b705;
+  /* A yellow glow over the grey would look olive. */
+  --halo: #4f9fd6;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='128' fill='none' stroke='%23d9ae1f' stroke-opacity='.2'%3E%3Cpath d='M52 8L30 60h18L34 120l40-72H54l14-40z'/%3E%3Cpath d='M4 88l-8 20h8l-6 20'/%3E%3C/svg%3E");
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate(-.5 1) rotate(38 24 24) translate(24 24) scale(.86) translate(-24 -24)'%3E%3Cpath d='M9 4h30l3 3v12l-3 3H9l-3-3V7z'/%3E%3Cpath d='M20.8 24h6.4v18.5h-6.4z'/%3E%3Cpath d='M19 44h10v3H19z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Orange sparks and green light over deep teal. */
+[data-theme='mystic'] {
+  --h: 190;
+  --primary: #b8480a;
+  --gradient: linear-gradient(120deg, #c24d0a, #8f2b12);
+  --on: #fff;
+  --fade: linear-gradient(105deg, #07333a, #0d5450 45%, #7a3a12 80%, #a8440c);
+  --accent: light-dark(#0b6b62, #5fe0c3);
+  --mark: light-dark(#c9590f, #f08a3c);
+  --trim: light-dark(#c2700f, #ffb454);
+  --ring: #ffbe5c;
+  --core-light: #b8ffe0;
+  --core: #7df5c6;
+  --core-deep: #14b88a;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' fill='none' stroke='%23e08a3c' stroke-opacity='.16'%3E%3Ccircle cx='64' cy='64' r='54'/%3E%3Ccircle cx='64' cy='64' r='38'/%3E%3Ccircle cx='64' cy='64' r='14'/%3E%3Cpath d='M64 10l54 54-54 54-54-54zM26 26h76v76H26z'/%3E%3C/svg%3E");
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 7.5L40.5 24 24 40.5 7.5 24z' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M14 24c6-8 14-8 20 0-6 8-14 8-20 0zM24 19.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z' fill-rule='evenodd'/%3E%3C/svg%3E");
+}
+
+/* Black armour with a yellow signal. */
+[data-theme='knight'] {
+  --h: 90;
+  --tint: 0.2;
+  --primary: #e8ae08;
+  --gradient: linear-gradient(120deg, #ffd83a, #e8ae08);
+  --on: #1a1503;
+  --fade: linear-gradient(105deg, #0d0e11, #24262c 45%, #3a3520 78%, #5c4a08);
+  --accent: light-dark(#765900, #ffd83a);
+  --mark: light-dark(#a67c00, #d9a90c);
+  --trim: light-dark(#34363d, #ffd83a);
+  --ring: #ffd83a;
+  --core-light: #f1f3f6;
+  --core: #cfd4dc;
+  --core-deep: #8b939f;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' fill='none' stroke='%23a89a5a' stroke-opacity='.14'%3E%3Cpath d='M0 28L28 0M-7 7L7-7M21 35l14-14'/%3E%3C/svg%3E");
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 17l2.2-.4L28.5 11l2 6.6C35 17.5 41 14.5 47 9c-2.5 7-2.3 13 .2 21-4.2-3.5-8.7-3.3-11.7 1.5-3.5-3-8.5-1-11.5 8z'/%3E%3Cg transform='matrix(-1 0 0 1 48 0)'%3E%3Cpath d='M24 17l2.2-.4L28.5 11l2 6.6C35 17.5 41 14.5 47 9c-2.5 7-2.3 13 .2 21-4.2-3.5-8.7-3.3-11.7 1.5-3.5-3-8.5-1-11.5 8z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Neon pink and cyan among the stars. */
+[data-theme='cosmic'] {
+  --h: 285;
+  --primary: #b0188f;
+  --gradient: linear-gradient(120deg, #c01f96, #7a1fb0 60%, #3a2bb0);
+  --on: #fff;
+  --fade: linear-gradient(105deg, #1a0f4a, #5b1a9c 35%, #b31a86 70%, #0e6f9a);
+  --accent: light-dark(#0b6a8f, #6fe9ff);
+  --mark: light-dark(#b8279a, #e55cc4);
+  --trim: light-dark(#0f8fb8, #5fe3ff);
+  --ring: #8ef0ff;
+  --core-light: #ffd6f5;
+  --core: #ff9fe6;
+  --core-deep: #e63dbb;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='none' stroke='%239c86e8' stroke-opacity='.5'%3E%3Cg fill='%239c86e8' fill-opacity='.55' stroke='none'%3E%3Ccircle cx='18' cy='26' r='1.4'/%3E%3Ccircle cx='70' cy='12' r='1'/%3E%3Ccircle cx='128' cy='34' r='2'/%3E%3Ccircle cx='48' cy='66' r='1.8'/%3E%3Ccircle cx='104' cy='78' r='1'/%3E%3Ccircle cx='150' cy='96' r='1.4'/%3E%3Ccircle cx='22' cy='112' r='1'/%3E%3Ccircle cx='78' cy='126' r='1.6'/%3E%3Ccircle cx='124' cy='146' r='1.1'/%3E%3C/g%3E%3Cpath d='M128 26v16M120 34h16M48 60v12M42 66h12'/%3E%3C/svg%3E");
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h48v48H0z'/%3E%3Cpath d='M2.5 26a21.5 6.5 0 0 0 43 0' transform='rotate(-22 24 26)' fill='none' stroke='%23000' stroke-width='7.5'/%3E%3C/mask%3E%3Ccircle cx='24' cy='26' r='13.5' mask='url(%23m)'/%3E%3Cpath d='M8 21.7Q2.5 23.5 2.5 26a21.5 6.5 0 0 0 43 0Q45.5 23.5 40 21.7' transform='rotate(-22 24 26)' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9 3l1.8 4.7L15.5 9.5l-4.7 1.8L9 16l-1.8-4.7L2.5 9.5l4.7-1.8z'/%3E%3C/svg%3E");
+}
+
+/* Black and red, with silver. */
+[data-theme='widow'] {
+  --h: 20;
+  --tint: 0.25;
+  --primary: #c8102e;
+  --gradient: linear-gradient(120deg, #d3122e, #8c0a1e);
+  --on: #fff;
+  --fade: linear-gradient(105deg, #0b0b0e, #1f1316 40%, #5a0d1a 75%, #a20f26);
+  --accent: light-dark(#475266, #c3cede);
+  --mark: light-dark(#c8102e, #e2384f);
+  --trim: light-dark(#c8102e, #e8233f);
+  --ring: #e9ebf0;
+  --core-light: #ffc2c8;
+  --core: #ff8f9a;
+  --core-deep: #e8233f;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='96' fill='none' stroke='%23d8394f' stroke-opacity='.16'%3E%3Cpath d='M24 24h24L36 48zM24 72h24L36 48zM60 72h24L72 96zM-12 72h24L0 96zM60 24h24L72 0zM-12 24h24L0 0z'/%3E%3C/svg%3E");
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M9 4h30L27.5 24 39 44H9l11.5-20z' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* The softer orange, pink and purple look, without the hexagons and brackets. */
@@ -112,18 +233,19 @@
   --hexagon: inset(0 round 14px);
   --brackets: none;
   --pattern: none;
+  --emblem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M11 30a13 13 0 0 1 26 0z'/%3E%3Cpath d='M41.1 25.4L45.5 24.4M35 15.4L37.8 11.9M24 11.5L24 7M13 15.4L10.2 11.9M6.9 25.4L2.5 24.4M4 36h40M11 43h26' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 :root {
-  --page: light-dark(oklch(0.96 0.011 var(--h)), oklch(0.17 0.03 var(--h)));
-  --card: light-dark(#fff, oklch(0.226 0.04 var(--h)));
-  --ink: light-dark(oklch(0.225 0.045 var(--h)), oklch(0.965 0.012 var(--h)));
-  --quiet: light-dark(oklch(0.49 0.045 var(--h)), oklch(0.74 0.042 var(--h)));
-  --rule: light-dark(oklch(0.92 0.016 var(--h)), oklch(0.315 0.052 var(--h)));
-  --edge: light-dark(oklch(0.64 0.04 var(--h)), oklch(0.565 0.055 var(--h)));
-  --soft: light-dark(oklch(0.948 0.015 var(--h)), oklch(0.285 0.05 var(--h)));
+  --page: light-dark(oklch(0.96 calc(0.011 * var(--tint)) var(--h)), oklch(0.17 calc(0.03 * var(--tint)) var(--h)));
+  --card: light-dark(#fff, oklch(0.226 calc(0.04 * var(--tint)) var(--h)));
+  --ink: light-dark(oklch(0.225 calc(0.045 * var(--tint)) var(--h)), oklch(0.965 calc(0.012 * var(--tint)) var(--h)));
+  --quiet: light-dark(oklch(0.49 calc(0.045 * var(--tint)) var(--h)), oklch(0.74 calc(0.042 * var(--tint)) var(--h)));
+  --rule: light-dark(oklch(0.92 calc(0.016 * var(--tint)) var(--h)), oklch(0.315 calc(0.052 * var(--tint)) var(--h)));
+  --edge: light-dark(oklch(0.64 calc(0.04 * var(--tint)) var(--h)), oklch(0.565 calc(0.055 * var(--tint)) var(--h)));
+  --soft: light-dark(oklch(0.948 calc(0.015 * var(--tint)) var(--h)), oklch(0.285 calc(0.05 * var(--tint)) var(--h)));
   --alert: light-dark(#b3132b, #ff8d96);
-  --glow: light-dark(color-mix(in srgb, var(--core-deep) 18%, transparent), color-mix(in srgb, var(--core-deep) 22%, transparent));
+  --glow: light-dark(color-mix(in srgb, var(--halo, var(--core-deep)) 18%, transparent), color-mix(in srgb, var(--halo, var(--core-deep)) 22%, transparent));
   --glow-2: light-dark(color-mix(in srgb, var(--primary) 12%, transparent), color-mix(in srgb, var(--primary) 26%, transparent));
   --shadow: 0 1px 2px light-dark(rgb(16 32 80 / 0.06), rgb(0 0 0 / 0.3)), 0 10px 30px light-dark(rgb(16 32 80 / 0.08), rgb(0 0 0 / 0.3));
   --energy: linear-gradient(120deg, var(--primary), var(--ring) 50%, var(--core-deep));
@@ -173,6 +295,7 @@ button:hover:not(:disabled), .button:hover { filter: brightness(1.08); }
 button:active:not(:disabled) { transform: scale(0.98); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.primary, .button.primary { background: var(--gradient); color: var(--on); box-shadow: var(--button-edge); }
+.emblem, .primary:not(.round)::before { content: ''; flex-shrink: 0; width: 22px; height: 22px; background: currentColor; mask: var(--emblem) center / contain no-repeat; }
 button.outline { background: none; border: 1px solid var(--edge); }
 button.link { background: none; color: var(--accent); padding: 6px 10px; }
 button.link:hover:not(:disabled) { text-decoration: underline; }
@@ -267,6 +390,7 @@ input::placeholder { color: var(--quiet); opacity: 1; }
 .top-actions { display: flex; justify-self: end; }
 
 .themes {
+  max-height: calc(100dvh - 88px); overflow-y: auto; overscroll-behavior: contain;
   position: fixed; inset: 72px max(24px, calc((100vw - 1032px) / 2)) auto auto; width: min(348px, calc(100vw - 32px)); padding: 18px;
   border: 0; border-radius: 12px; background: var(--card); color: var(--ink);
   box-shadow: 0 0 0 1px var(--trim), 0 24px 80px rgb(0 0 0 / 0.45);
@@ -277,8 +401,9 @@ input::placeholder { color: var(--quiet); opacity: 1; }
 .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .theme-grid label { display: grid; justify-items: center; gap: 4px; color: var(--quiet); font-size: 0.9375rem; white-space: nowrap; cursor: pointer; }
 .theme-grid label:has(:checked) { color: var(--ink); font-weight: 600; }
-.swatch { display: flex; align-items: flex-end; justify-content: space-between; width: 100%; height: 60px; padding: 8px; border-radius: 8px; background: var(--fade); color: #fff; }
-.swatch i { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fff 25%, var(--core) 50%, var(--core-deep)); box-shadow: 0 0 0 2px var(--ring); }
+.swatch { position: relative; display: grid; place-items: center; width: 100%; height: 60px; border-radius: 8px; background: radial-gradient(circle, color-mix(in srgb, var(--core-deep) 45%, transparent), transparent 65%), var(--fade); color: #fff; }
+.swatch .emblem { width: 38px; height: 38px; background: linear-gradient(150deg, var(--ring) 30%, var(--core-light) 65%); }
+.swatch svg { position: absolute; right: 5px; bottom: 5px; padding: 2px; border-radius: 50%; background: rgb(0 0 0 / 0.55); }
 /* The chosen theme's ring uses the theme on the page, not the one in the swatch. */
 .theme-grid label:has(:checked) { --chosen: var(--mark); }
 .theme-grid label:has(:checked) .swatch { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--chosen); }
@@ -310,7 +435,7 @@ input::placeholder { color: var(--quiet); opacity: 1; }
 .notice {
   pointer-events: auto;
   display: flex; align-items: center; gap: 8px; max-width: 620px; padding: 8px 8px 8px 20px;
-  border-radius: 10px; background: oklch(0.285 0.05 var(--h)); color: oklch(0.965 0.012 var(--h));
+  border-radius: 10px; background: oklch(0.285 calc(0.05 * var(--tint)) var(--h)); color: oklch(0.965 calc(0.012 * var(--tint)) var(--h));
   box-shadow: 0 0 0 1px var(--ring), 0 12px 36px rgb(0 0 0 / 0.45);
   animation: rise 0.2s ease-out;
 }
@@ -327,7 +452,7 @@ input::placeholder { color: var(--quiet); opacity: 1; }
   display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.5fr); align-items: center; gap: 28px;
   padding: 32px; border-radius: 14px;
   background:
-    radial-gradient(420px 300px at 12% 50%, color-mix(in srgb, var(--core-deep) 22%, transparent), transparent),
+    radial-gradient(420px 300px at 12% 50%, color-mix(in srgb, var(--halo, var(--core-deep)) 22%, transparent), transparent),
     repeating-linear-gradient(115deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 26px),
     var(--fade);
   color: #fff;
@@ -499,7 +624,7 @@ dialog form { display: grid; gap: 18px; padding: 24px; }
 dialog header { display: flex; align-items: center; justify-content: space-between; }
 dialog header button { margin-right: -8px; }
 dialog footer { display: flex; justify-content: space-between; gap: 12px; padding-top: 4px; }
-dialog footer .primary { flex: 1; max-width: 240px; }
+dialog footer .primary { flex: 1; max-width: 240px; padding-inline: 12px; white-space: nowrap; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; border: 0; color: var(--quiet); }
 .field input, .field select { color: var(--ink); }
 .field legend { padding: 0 0 6px; }
@@ -614,6 +739,7 @@ html:has(.splash) { scrollbar-gutter: auto; }
   .top { column-gap: 8px; }
   .brand { gap: 8px; }
   .brand h1 { font-size: 1.375rem; }
+  dialog footer { gap: 4px; }
 }
 
 /* Keeps the whole sign-in form in view on short screens. */

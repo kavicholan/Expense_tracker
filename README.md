@@ -19,7 +19,7 @@ The Home tab shows what was added, today's total, and what you spent this month 
 | Report | Charts, categories, highest day, biggest expenses and the day-by-day table |
 | Months | Closed months with their final reports, and a From and To filter that reports on any dates across all months |
 
-The palette button at the top changes the theme (Avengers, Iron Gold, Shield Blue, Gamma Green, Vibranium or Sunset) and switches between light and dark. Your choice is remembered in that browser.
+The palette button at the top changes the theme (Avengers, Iron Gold, Shield Blue, Gamma Green, Vibranium, Web Slinger, Thunder, Mystic Arts, Dark Knight, Cosmic, Black Widow or Sunset) and switches between light and dark. Each theme has its own emblem, drawn for this app, on its buttons. Your choice is remembered in that browser.
 
 ## Install it as an app
 
