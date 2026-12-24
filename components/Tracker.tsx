@@ -16,6 +16,7 @@ import type { Entry, EntryFields } from '../lib/types';
 import { NOTHING_PICKED, type Picked } from './AddForm';
 import { EditDialog } from './EditDialog';
 import { EntriesTab } from './EntriesTab';
+import { FormDialog } from './FormDialog';
 import { HomeTab, type Result } from './HomeTab';
 import { Logo } from './Logo';
 import { MonthsTab } from './MonthsTab';
@@ -79,6 +80,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
   const [editError, setEditError] = useState('');
   const [month, setMonth] = useState<string | null>(null);
   const [payer, setPayer] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [earlier, setEarlier] = useState<{ periodId: string; loans: Entry[]; problem: string } | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const pendingKey = `pending-${uid}`;
@@ -322,7 +324,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
         </nav>
         <div className="top-actions">
           <ThemePicker />
-          <button className="icon-button" onClick={onSignOut} title={email ? `Sign out ${email}` : 'Sign out'} aria-label="Sign out"><LogOut size={19} /></button>
+          <button className="icon-button" onClick={() => setSigningOut(true)} title={email ? `Sign out ${email}` : 'Sign out'} aria-label="Sign out"><LogOut size={19} /></button>
         </div>
       </header>
 
@@ -389,6 +391,15 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
             if (await attempt(() => remove(period.id, edited), setEditError)) setEditing(null);
           }}
         />
+      )}
+      {signingOut && (
+        <FormDialog title="Sign out?" onSubmit={onSignOut} onClose={() => setSigningOut(false)}>
+          <p>{email ? <>You&rsquo;re signed in as <strong>{email}</strong>. </> : null}Your entries stay saved, and you can sign in again at any time.</p>
+          <footer>
+            <button className="primary">Sign out</button>
+            <button type="button" className="link" onClick={() => setSigningOut(false)}>Cancel</button>
+          </footer>
+        </FormDialog>
       )}
       {paying && (
         <PaidBackDialog
