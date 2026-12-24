@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { buildReport, describeTotal, totalOn, totalsOf } from '../../lib/ledger';
+import { buildReport, totalOn, totalsOf } from '../../lib/ledger';
 import { loansIn, personOf } from '../../lib/loans';
 import type { Category, Entry, Kind } from '../../lib/types';
 
@@ -53,30 +53,15 @@ test('a repayment that names nobody still lowers the total and is pointed out', 
   expect(loansIn([entry('2026-12-01', 'Lend', 100), back]).unnamed).toBeNull();
 });
 
-test('lent money is never part of what was spent', () => {
+test('lent money counts under the payment type it left, until it is paid back', () => {
   const day = '2026-12-23';
-  const list = [
-    entry(day, 'Petrol', 310, 'expense', 'Travel'), entry(day, 'Karrup', 100), entry(day, 'Lokes', 327),
-    entry('2026-12-24', 'Karrup', 40, 'refund'),
-  ];
-  expect(totalsOf(list)).toEqual({ byPayment: { CC: 0, GPay: 31000, Cash: 0 }, total: 31000, balanced: true });
-  expect(totalOn(list, day)).toBe(31000);
-  const report = buildReport(list);
-  expect(report).toMatchObject({ lent: 42700, paidBack: 4000, totals: { total: 31000 } });
-  expect(report.categories).toEqual([{ category: 'Travel', total: 31000 }]);
-  expect(report.days.map((d) => d.date)).toEqual([day]);
-  expect(report.biggest.map((e) => e.description)).toEqual(['Petrol']);
-  expect(buildReport([list[0]])).toMatchObject({ lent: 0, paidBack: 0 });
-});
+  const lent = [entry(day, 'Petrol', 310, 'expense', 'Travel'), entry(day, 'Karrup', 100), entry(day, 'Lokes', 327)];
+  expect(totalsOf(lent)).toEqual({ byPayment: { CC: 0, GPay: 73700, Cash: 0 }, total: 73700, balanced: true });
+  expect(totalOn(lent, day)).toBe(73700);
 
-test('a list total names lent money separately', () => {
-  const petrol = entry('2026-12-23', 'Petrol', 310, 'expense', 'Travel');
-  const lent = entry('2026-12-23', 'Karrup', 100);
-  const back = entry('2026-12-24', 'Karrup', 40, 'refund');
-  expect(describeTotal([petrol])).toBe('₹310');
-  expect(describeTotal([petrol, lent])).toBe('₹310 · ₹100 lent');
-  expect(describeTotal([petrol, lent, back])).toBe('₹310 · ₹100 lent · ₹40 paid back');
-  expect(describeTotal([lent, back])).toBe('₹100 lent · ₹40 paid back');
-  expect(describeTotal([back])).toBe('₹40 paid back');
-  expect(describeTotal([])).toBe('₹0');
+  const cash: Entry = { ...entry('2026-12-24', 'Karrup', 40, 'refund'), payment: 'Cash' };
+  const list = [...lent, cash];
+  expect(totalsOf(list)).toEqual({ byPayment: { CC: 0, GPay: 73700, Cash: -4000 }, total: 69700, balanced: true });
+  expect(buildReport(list).categories).toEqual([{ category: 'Lend', total: 38700 }, { category: 'Travel', total: 31000 }]);
+  expect(loansIn(list).total).toBe(38700);
 });

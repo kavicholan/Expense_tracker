@@ -38,7 +38,7 @@ interface Notice {
   problem?: boolean;
   /** Adds the month's current total, which is what a change is usually about. */
   showTotal?: boolean;
-  /** For a loan, adds what this person owes now instead. */
+  /** For a loan, also adds what this person owes now. */
   person?: string;
   undo?: () => Promise<Notice>;
 }
@@ -47,8 +47,8 @@ type Pending = { draft: Draft; question: Question };
 
 const today = () => toDateString(new Date());
 const summary = (e: Entry) => `#${e.number} ${e.description}, ${e.payment} ${rupees(signed(e))}`;
-/** The figure that a change to this entry affects. */
-const affected = (e: Entry): Partial<Notice> => (isLoan(e) ? { person: personOf(e.description) } : { showTotal: true });
+/** The figures that a change to this entry affects. */
+const affected = (e: Entry): Partial<Notice> => ({ showTotal: true, ...(isLoan(e) && { person: personOf(e.description) }) });
 
 /** The tab lives in the address, so reload and the back button work. */
 function useTab(): [Tab, (tab: Tab) => void] {
@@ -339,7 +339,6 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
             onPick={setPicked} onAdd={(fields) => { void addPicked(fields); }} onTyping={setTyping}
             onText={setText} onSend={(value) => { void send(value); }} onDismiss={() => setResult(null)}
             onEdit={openEditor} onDelete={deleteEntry}
-            owedToMe={loans?.total ?? 0}
             whoOwes={loans && (
               <WhoOwes
                 loans={loans} entries={entries} today={now} busy={busy} problem={earlier?.problem ?? ''} onEdit={openEditor}
@@ -374,7 +373,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
       <div className="notice-area" role="status">
         {notice && (
           <div className={notice.problem ? 'notice bad' : 'notice'}>
-            <p>{notice.text}{notice.showTotal && <> This month: <strong>{rupees(totalsOf(entries).total)}</strong></>}{notice.person !== undefined && <> <strong>{standing(notice.person)}</strong></>}</p>
+            <p>{notice.text}{notice.person !== undefined && ` ${standing(notice.person)}`}{notice.showTotal && <> This month: <strong>{rupees(totalsOf(entries).total)}</strong></>}</p>
             {notice.undo && <button disabled={busy} onClick={() => attempt(notice.undo!)}>Undo</button>}
             <button className="icon-button" onClick={() => setNotice(null)} aria-label="Dismiss"><X size={18} /></button>
           </div>

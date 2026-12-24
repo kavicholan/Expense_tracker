@@ -24,7 +24,7 @@ export function ReportView({ entries, today, title, action }: {
   title?: string;
   action?: ReactNode;
 }) {
-  const { days, totals, categories, highestDay, biggest, lent, paidBack } = buildReport(entries);
+  const { days, totals, categories, highestDay, biggest } = buildReport(entries);
   const largestCategory = Math.max(1, ...categories.map((c) => c.total));
   // Shares of a whole only make sense when nothing is below zero.
   const hasShares = totals.total > 0 && PAYMENTS.every((p) => totals.byPayment[p] >= 0);
@@ -58,15 +58,6 @@ export function ReportView({ entries, today, title, action }: {
               ? `Checked: CC + GPay + Cash = ${rupees(totals.total)}`
               : 'CC + GPay + Cash doesn\'t equal the total. An entry has an unknown payment type.'}
           </p>
-          {(lent > 0 || paidBack > 0) && (
-            <>
-              <dl className="split-legend apart">
-                <div><dt>Lent</dt><dd>{rupees(lent)}</dd></div>
-                <div><dt>Paid back to you</dt><dd>{rupees(paidBack)}</dd></div>
-              </dl>
-              <p className="quiet">Loans aren&rsquo;t part of the total.</p>
-            </>
-          )}
         </section>
 
         <section className="card">

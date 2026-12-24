@@ -24,8 +24,6 @@ const EXAMPLES = ['CC 450 groceries, GPay 120 auto', 'yesterday Cash 60 tea', 'r
 
 export function HomeTab(props: {
   entries: Entry[];
-  /** Still to come back from everyone, in paise. */
-  owedToMe: number;
   whoOwes: ReactNode;
   today: string;
   busy: boolean;
@@ -81,10 +79,7 @@ export function HomeTab(props: {
         <div className="hero-main">
           <p>Spent in {monthName(today)}</p>
           <p className="hero-total" style={{ '--length': rupees(totals.total).length } as CSSProperties}>{rupees(totals.total)}</p>
-          <div className="hero-chips">
-            <p>Today <strong>{rupees(totalOn(entries, today))}</strong></p>
-            {props.owedToMe > 0 && <p>Owed to me <strong>{rupees(props.owedToMe)}</strong></p>}
-          </div>
+          <p className="hero-today">Today <strong>{rupees(totalOn(entries, today))}</strong></p>
         </div>
         <dl>
           {PAYMENTS.map((p) => {

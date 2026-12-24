@@ -1,14 +1,13 @@
 import { addDays } from './dates';
-import { CATEGORIES, PAYMENTS, type Category, type Entry, type EntryFields, type Kind, type Payment } from './types';
+import { CATEGORIES, PAYMENTS, type Category, type Entry, type EntryFields, type Payment } from './types';
 
 /** Refunds count against spending. */
 export const signed = (e: Pick<EntryFields, 'kind' | 'amount'>) => (e.kind === 'refund' ? -e.amount : e.amount);
 
 export const sum = (entries: Entry[]) => entries.reduce((total, e) => total + signed(e), 0);
 
-/** Money lent, or paid back. It's expected back, so it is never part of what was spent. */
+/** Money lent, or paid back. It left the same card, account or wallet as any expense, so totals include it. */
 export const isLoan = (e: Pick<EntryFields, 'category'>) => e.category === 'Lend';
-const spending = (entries: Entry[]) => entries.filter((e) => !isLoan(e));
 
 export interface Totals {
   byPayment: Record<Payment, number>;
@@ -17,32 +16,16 @@ export interface Totals {
   balanced: boolean;
 }
 
-/** What was spent. Always computed from the full list. Nothing keeps a running figure. */
+/** Always computed from the full list. Nothing keeps a running figure. */
 export function totalsOf(entries: Entry[]): Totals {
-  const spent = spending(entries);
   const byPayment = Object.fromEntries(
-    PAYMENTS.map((p) => [p, sum(spent.filter((e) => e.payment === p))]),
+    PAYMENTS.map((p) => [p, sum(entries.filter((e) => e.payment === p))]),
   ) as Record<Payment, number>;
-  const total = sum(spent);
+  const total = sum(entries);
   return { byPayment, total, balanced: byPayment.CC + byPayment.GPay + byPayment.Cash === total };
 }
 
-export const totalOn = (entries: Entry[], date: string) => sum(spending(entries).filter((e) => e.date === date));
-
-/** What was lent, and what came back, both as positive amounts. */
-function loanTotals(entries: Entry[]) {
-  const amount = (kind: Kind) => entries.reduce((all, e) => (isLoan(e) && e.kind === kind ? all + e.amount : all), 0);
-  return { lent: amount('expense'), paidBack: amount('refund') };
-}
-
-/** "₹2,530" or "₹2,530 · ₹427 lent · ₹100 paid back". Loans are always named, never added in. */
-export function describeTotal(entries: Entry[]): string {
-  const { lent, paidBack } = loanTotals(entries);
-  const spent = spending(entries).length > 0 || entries.length === 0;
-  return [
-    spent && rupees(totalsOf(entries).total), lent > 0 && `${rupees(lent)} lent`, paidBack > 0 && `${rupees(paidBack)} paid back`,
-  ].filter(Boolean).join(' · ');
-}
+export const totalOn = (entries: Entry[], date: string) => sum(entries.filter((e) => e.date === date));
 
 /** Entries dated from `from` to `to`, both included. An empty date leaves that end open. */
 export const entriesBetween = (entries: Entry[], from: string, to: string) =>
@@ -59,13 +42,9 @@ export interface Report {
   categories: { category: Category; total: number }[];
   highestDay: ReportDay | null;
   biggest: Entry[];
-  /** Shown beside the totals, and not part of them. */
-  lent: number;
-  paidBack: number;
 }
 
-export function buildReport(all: Entry[]): Report {
-  const entries = spending(all);
+export function buildReport(entries: Entry[]): Report {
   const dates = [...new Set(entries.map((e) => e.date))].sort();
   let running = 0;
   const days = dates.map((date) => {
@@ -88,7 +67,7 @@ export function buildReport(all: Entry[]): Report {
     .sort((a, b) => b.amount - a.amount || a.number - b.number)
     .slice(0, 3);
 
-  return { days, totals: totalsOf(entries), categories, highestDay, biggest, ...loanTotals(all) };
+  return { days, totals: totalsOf(entries), categories, highestDay, biggest };
 }
 
 const FILLER = /\b(?:the|a|an|for|at|in|on|to|from|of|my|and|with)\b/g;
