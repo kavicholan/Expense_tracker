@@ -1,7 +1,7 @@
 'use client';
 
 import { dateAndTime, shortDate } from '../lib/dates';
-import { rupees, signed } from '../lib/ledger';
+import { isLoan, rupees, signed } from '../lib/ledger';
 import type { DeletedEntry } from '../lib/types';
 import { CategoryIcon, PaymentName } from './EntryList';
 
@@ -25,7 +25,7 @@ export function DeletedList({ entries, today, disabled, onRestore }: {
           <li key={e.id}>
             <CategoryIcon category={e.category} />
             <div className="entry-text">
-              <span className="entry-name">{e.description}{e.kind === 'refund' && <em className="tag">Refund</em>}</span>
+              <span className="entry-name">{e.description}{e.kind === 'refund' && <em className="tag">{isLoan(e) ? 'Paid back' : 'Refund'}</em>}</span>
               <span className="quiet">#{e.number} · {shortDate(e.date, today)} · {e.category}</span>
               <span className="quiet">Deleted {dateAndTime(e.deletedAt, today)}</span>
             </div>

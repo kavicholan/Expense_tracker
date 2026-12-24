@@ -178,6 +178,14 @@ export function createStore(db: Firestore, uid: string) {
       tx.delete(periodDoc(activeId));
     }),
 
+    /** Loans and repayments from every closed list. Read from the server, so one that can't be read fails visibly. */
+    closedLoans: async (): Promise<Entry[]> => {
+      const closed = await getDocsFromServer(query(periods, where('closedOn', '!=', null)));
+      const lists = await Promise.all(closed.docs.map((p) =>
+        getDocsFromServer(query(entriesOf(p.id), where('category', '==', 'Lend')))));
+      return lists.flatMap((list) => list.docs.map(toEntry));
+    },
+
     closedPeriods: async (): Promise<Period[]> =>
       (await getDocs(query(periods, where('closedOn', '!=', null), orderBy('closedOn', 'desc')))).docs.map(toPeriod),
   };

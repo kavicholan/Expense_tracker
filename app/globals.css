@@ -231,6 +231,7 @@ input::placeholder { color: var(--quiet); opacity: 1; }
 .card::before { left: -1px; top: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 10px; }
 .card::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 10px; }
 .card > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card > header .amount { white-space: normal; text-align: right; }
 .card > header a { display: inline-flex; align-items: center; gap: 4px; font-weight: 550; text-decoration: none; }
 .card > header a:hover { text-decoration: underline; }
 .card > header button { flex-shrink: 0; white-space: nowrap; }
@@ -335,7 +336,8 @@ input::placeholder { color: var(--quiet); opacity: 1; }
 .hero-main { container-type: inline-size; display: grid; gap: 4px; justify-items: start; }
 /* Shrinks as the amount gets longer, so it always fits on one line. */
 .hero-total { font: 650 min(5rem, calc(210cqi / var(--length))) / 1 var(--display); white-space: nowrap; }
-.hero-today { padding: 4px 14px; border-radius: 6px; background: rgb(0 0 0 / 0.3); }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero-chips p { padding: 4px 14px; border-radius: 6px; background: rgb(0 0 0 / 0.3); white-space: nowrap; }
 .hero > [role='alert'] { grid-column: 1 / -1; }
 .hero dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .hero dl > div { display: grid; gap: 8px; padding: 16px; border-radius: 8px; background: rgb(4 10 30 / 0.42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
@@ -439,6 +441,7 @@ button.answer:hover:not(:disabled) { background: var(--gradient); color: var(--o
 .split-legend > div { display: flex; justify-content: space-between; gap: 12px; }
 .split-legend .payment { font-size: 1rem; }
 .split-legend dd { font-weight: 600; }
+.apart { padding-top: 14px; border-top: 1px solid var(--rule); }
 .biggest { display: grid; gap: 14px; }
 .biggest li { display: flex; align-items: center; gap: 14px; }
 

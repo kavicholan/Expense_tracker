@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { shortDate } from '../lib/dates';
-import { rupees, signed } from '../lib/ledger';
+import { isLoan, rupees, signed } from '../lib/ledger';
 import type { Category, Entry, Payment } from '../lib/types';
 
 const ICONS: Record<Category, LucideIcon> = {
@@ -46,7 +46,7 @@ export function EntryList({ entries, today, showDate = true, showNumber = true, 
         <li key={e.id}>
           <CategoryIcon category={e.category} />
           <div className="entry-text">
-            <span className="entry-name">{e.description}{e.kind === 'refund' && <em className="tag">Refund</em>}</span>
+            <span className="entry-name">{e.description}{e.kind === 'refund' && <em className="tag">{isLoan(e) ? 'Paid back' : 'Refund'}</em>}</span>
             <span className="quiet">{showNumber && `#${e.number} · `}{showDate && `${shortDate(e.date, today)} · `}{e.category}</span>
           </div>
           <div className="entry-money">

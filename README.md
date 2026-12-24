@@ -10,11 +10,11 @@ On the Home tab, pick what you spent on and how you paid, then enter the amount.
 CC 450 groceries, GPay 120 auto, Cash 60 tea
 ```
 
-The Home tab shows what was added, today's total, and the month so far as CC | GPay | Cash | Total.
+The Home tab shows what was added, today's total, and what you spent this month as CC | GPay | Cash | Total. **Who owes me** lists everyone who still has to pay you back.
 
 | Tab | What it shows |
 | --- | --- |
-| Home | Totals, the form for adding expenses, and recent entries |
+| Home | Totals, the form for adding expenses, who owes you, and recent entries |
 | Entries | Every entry by day, with search, a payment type filter and the delete history |
 | Report | Charts, categories, highest day, biggest expenses and the day-by-day table |
 | Months | Closed months with their final reports, and a From and To filter that reports on any dates across all months |
@@ -36,6 +36,8 @@ It needs an internet connection to open.
 | `CC 450 groceries` | Records an expense. Payment types are CC, GPay and Cash. |
 | `yesterday Cash 60 tea`, `12 Dec CC 900 shoes` | Uses that date instead of today. Numeric dates are day first. |
 | `refund 500 shoes CC` | Subtracts a refund. |
+| `GPay 500 lent to Ravi` | Records a loan. It isn't counted as spending. |
+| `Ravi paid back 200 Cash` | Lowers what Ravi owes. |
 | `report` | Opens the Report tab. |
 | `list` | Opens the Entries tab, which shows each entry's number. |
 | `edit 5 cash 80`, `edit 5 category food` | Changes that entry. `edit 5` alone opens a form. |
@@ -44,7 +46,8 @@ It needs an internet connection to open.
 
 - A missing or unclear amount, payment type or description is asked for, never guessed.
 - A likely duplicate is checked with you first: same day, amount and payment type, with a matching description.
-- Money you lend goes under **Lend** and counts in your totals. When it's paid back, record it as a refund, such as `refund 500 lend GPay`.
+- Money you lend goes under **Lend** and is kept out of your totals, because you expect it back. The report shows it separately.
+- **Who owes me** adds up each person's loans and repayments across all months, so a loan stays there after `new month`. **Paid back** records a repayment in full or in part. Use the same name each time: "Ravi" and "Ravi Kumar" are two people.
 - Credit card bill payments, transfers between your own accounts and cash withdrawals are not counted.
 - Deleted entries are kept with the date and time they were deleted, and don't count in totals. **Deleted** on the Entries tab lists them and can restore them. After `new month`, they are listed under that month's final report and can't be restored.
 - Totals are recalculated from the full list every time, and CC + GPay + Cash is checked against the total.

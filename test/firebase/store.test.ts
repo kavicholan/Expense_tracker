@@ -8,6 +8,7 @@ import {
 } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { totalsOf } from '../../lib/ledger';
+import { loansIn } from '../../lib/loans';
 import { createStore, type Snapshot } from '../../lib/store';
 import { CATEGORIES, type EntryFields } from '../../lib/types';
 
@@ -119,6 +120,22 @@ describe('store', () => {
     await store.startNew(periodId, TODAY);
     await store.add(await active(), [auto]);
     await expect(store.reopen(periodId)).rejects.toThrow('already has entries');
+  });
+
+  test('loans from closed months are still found, and nothing else is', async () => {
+    const { store, active, periodId } = await setUp();
+    const loan: EntryFields = { ...tea, description: 'Ravi', category: 'Lend', payment: 'GPay', amount: 50000 };
+    expect(await store.closedLoans()).toEqual([]);
+    const [, first] = await store.add(periodId, [tea, loan]);
+    expect(await store.closedLoans()).toEqual([]); // The current month is watched instead.
+    await store.startNew(periodId, TODAY);
+    const second = await active();
+    const [repaid] = await store.add(second, [{ ...loan, kind: 'refund', amount: 20000 }, auto]);
+    await store.startNew(second, TODAY);
+
+    const found = await store.closedLoans();
+    expect(found.sort((a, b) => b.amount - a.amount)).toEqual([first, repaid]);
+    expect(loansIn(found)).toMatchObject({ total: 30000, people: [{ person: 'Ravi', owed: 30000 }] });
   });
 
   test('watch follows changes and a new month', async () => {

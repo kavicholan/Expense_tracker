@@ -1,6 +1,7 @@
 import { categorize, readCategory } from './categories';
 import { extractDate, MONTH_PATTERN, shortDate, UNIT_PATTERN } from './dates';
 import { findDuplicate, rupees } from './ledger';
+import { personOf } from './loans';
 import {
   MAX_AMOUNT, MAX_DESCRIPTION, PAYMENTS, type Category, type EntryFields, type Entry, type Kind, type Payment, type Period,
 } from './types';
@@ -144,6 +145,10 @@ function readAmount(text: string): { amount: number | null; options: Draft['amou
 const REFUND = /\b(?:refund(?:ed|s)?|cashback|reversal|reversed|returned)\b/gi;
 const has = (pattern: RegExp, text: string) => new RegExp(pattern.source, 'i').test(text);
 
+/** "Ravi paid back 500", "Ravi paid me back" and "500 paid back by Ravi". "I paid Ravi back" goes the other way, so it isn't one. */
+const PAID_BACK = /\s+(?:has\s+)?(?:paid|gave)\s+(?:me\s+)?back\b/i;
+const SOMEONE_PAID_BACK = new RegExp(`^(?!(?:i|we)\\s)\\p{L}.*?${PAID_BACK.source}|^back\\s+by\\s`, 'iu');
+
 const FEE = /\b(?:fees?|charges?|penalty)\b/;
 const WITHDRAWAL = /\bwithdr(?:aw|ew)\w*|\batm\b/;
 const MOVE = /\b(?:transfer(?:red|ring|s)?|moved?|sent|added|deposit(?:ed)?|loaded)\b/;
@@ -216,14 +221,18 @@ function parsePiece(text: string, date: string): Item {
   const special = classify(text);
   if (special && 'skip' in special) return { type: 'skipped', text: quoted, reason: special.skip };
 
-  const refund = has(REFUND, text);
+  const payments = new Set([...text.matchAll(new RegExp(ANY_PAYMENT, 'gi'))].map((m) => readPayment(m[0])));
+  let body = removePayments(text);
+  const amounts = findAmounts(body);
+  const words = cleanDescription(amounts.reduceRight(without, body));
+  const paidBack = SOMEONE_PAID_BACK.test(words);
+  if (paidBack) body = body.replace(/\b(?:has\s+)?(?:paid|gave)\b(?:\s+me\b)?/i, ' ').replace(/\bback\b/i, ' ');
+
+  const refund = paidBack || has(REFUND, text);
   if (!refund && /\b(?:received|credited|got back)\b/i.test(text)) {
     return problem('This looks like money you received. If it is a refund, include the word "refund".');
   }
 
-  const payments = new Set([...text.matchAll(new RegExp(ANY_PAYMENT, 'gi'))].map((m) => readPayment(m[0])));
-  const body = removePayments(text);
-  const amounts = findAmounts(body);
   if (payments.size === 0 && amounts.length === 0) {
     return problem('I couldn\'t read this as an expense. Try "Cash 60 tea".');
   }
@@ -244,6 +253,7 @@ function parsePiece(text: string, date: string): Item {
       amount: read.amount,
       amountOptions: read.options.map((o) => ({ ...o, description: describe(o.description) })),
       kind: refund ? 'refund' : 'expense',
+      ...(paidBack && { category: 'Lend' as const }),
       check: special?.check ?? null,
       duplicateOk: false,
       earlyOk: false,
@@ -318,7 +328,7 @@ export function parseMessage(message: string, today: string): Item[] {
 // ---------- Questions ----------
 
 export interface Question {
-  field: 'check' | 'amount' | 'payment' | 'description' | 'duplicate' | 'early';
+  field: 'check' | 'amount' | 'payment' | 'description' | 'person' | 'duplicate' | 'early';
   text: string;
   options: string[];
 }
@@ -361,6 +371,12 @@ export function nextQuestion(
   }
   if (!draft.description) {
     return { field: 'description', text: `What was the ${draft.payment} ${rupees(draft.amount)} for?`, options: [] };
+  }
+  if (toFields(draft)?.category === 'Lend' && !personOf(draft.description)) {
+    const text = draft.kind === 'refund'
+      ? `Who paid you back ${rupees(draft.amount)}?`
+      : `Who did you lend ${rupees(draft.amount)} to?`;
+    return { field: 'person', text, options: [] };
   }
   if (!draft.earlyOk && period.previousId && draft.date < period.startsOn) {
     return {
@@ -422,21 +438,35 @@ export function answerQuestion(draft: Draft, question: Question, reply: string):
       const isNewEntry = new RegExp(ANY_PAYMENT, 'i').test(text) && findAmounts(normalizeNumbers(text)).length > 0;
       return description && !isNewEntry ? { draft: { ...draft, description } } : null;
     }
+    case 'person': {
+      const person = personOf(cleanDescription(text));
+      const isNewEntry = findAmounts(normalizeNumbers(text)).length > 0;
+      return person && !isNewEntry ? { draft: { ...draft, description: person, category: 'Lend' } } : null;
+    }
   }
 }
 
 // ---------- Edits ----------
 
-/** Reads the part after "edit 5": any mix of amount, payment type, date, category and description. */
-export function parseEdit(rest: string, today: string): { changes: Partial<EntryFields> } | { problem: string } {
+/**
+ * Reads the part after "edit 5": any mix of amount, payment type, date, category and description.
+ * A new description also picks a new category, except on a loan, where it is usually just the name.
+ */
+export function parseEdit(
+  rest: string, today: string, current?: Category,
+): { changes: Partial<EntryFields> } | { problem: string } {
   const changes: Partial<EntryFields> = {};
+  const describe = (description: string) => {
+    changes.description = cleanDescription(description);
+    if (current !== 'Lend') changes.category = categorize(changes.description);
+  };
   const text = normalizeNumbers(rest.replace(/\bcash\s+back\b/gi, 'cashback'));
   if (text.includes('\u201A')) return { problem: 'Type the amount without a comma.' };
 
   const named = /^description\s*(?:to|:|=)?\s*(.+)$/i.exec(text);
   if (named) {
-    const description = cleanDescription(named[1]);
-    return { changes: { description, category: categorize(description) } };
+    describe(named[1]);
+    return { changes };
   }
 
   const found = extractDate(text, today);
@@ -462,10 +492,7 @@ export function parseEdit(rest: string, today: string): { changes: Partial<Entry
   if (words) {
     const category = readCategory(words);
     if (category) changes.category = category;
-    else {
-      changes.description = cleanDescription(words);
-      changes.category = categorize(words);
-    }
+    else describe(words);
   }
   if (Object.keys(changes).length === 0) return { problem: 'I couldn\'t tell what to change.' };
   return { changes };

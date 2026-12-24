@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, ArrowUp, Banknote, CircleHelp, CreditCard, Smartphone, X } from 'lucide-react';
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { monthName } from '../lib/dates';
 import { rupees, totalOn, totalsOf } from '../lib/ledger';
@@ -24,6 +24,9 @@ const EXAMPLES = ['CC 450 groceries, GPay 120 auto', 'yesterday Cash 60 tea', 'r
 
 export function HomeTab(props: {
   entries: Entry[];
+  /** Still to come back from everyone, in paise. */
+  owedToMe: number;
+  whoOwes: ReactNode;
   today: string;
   busy: boolean;
   picked: Picked;
@@ -76,9 +79,12 @@ export function HomeTab(props: {
       <section className="hero" aria-label="Totals">
         <Logo />
         <div className="hero-main">
-          <p>{monthName(today)}, so far</p>
+          <p>Spent in {monthName(today)}</p>
           <p className="hero-total" style={{ '--length': rupees(totals.total).length } as CSSProperties}>{rupees(totals.total)}</p>
-          <p className="hero-today">Today <strong>{rupees(totalOn(entries, today))}</strong></p>
+          <div className="hero-chips">
+            <p>Today <strong>{rupees(totalOn(entries, today))}</strong></p>
+            {props.owedToMe > 0 && <p>Owed to me <strong>{rupees(props.owedToMe)}</strong></p>}
+          </div>
         </div>
         <dl>
           {PAYMENTS.map((p) => {
@@ -155,15 +161,18 @@ export function HomeTab(props: {
         </div>
       </div>
 
-      <section className="card recent">
-        <header>
-          <h2>Recent</h2>
-          {entries.length > 0 && <a href="#entries">See all <ArrowRight size={16} aria-hidden="true" /></a>}
-        </header>
-        {recent.length > 0
-          ? <EntryList entries={recent} today={today} disabled={busy} onEdit={onEdit} />
-          : <p className="quiet">{entries.length > 0 ? 'Earlier entries show up here.' : 'Your latest entries show up here.'}</p>}
-      </section>
+      <div className="stack">
+        {props.whoOwes}
+        <section className="card recent">
+          <header>
+            <h2>Recent</h2>
+            {entries.length > 0 && <a href="#entries">See all <ArrowRight size={16} aria-hidden="true" /></a>}
+          </header>
+          {recent.length > 0
+            ? <EntryList entries={recent} today={today} disabled={busy} onEdit={onEdit} />
+            : <p className="quiet">{entries.length > 0 ? 'Earlier entries show up here.' : 'Your latest entries show up here.'}</p>}
+        </section>
+      </div>
     </div>
   );
 }

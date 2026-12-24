@@ -5,7 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { monthName, toDateString } from '../lib/dates';
 import { describeError } from '../lib/errors';
 import { firebase, usingEmulators } from '../lib/firebase';
-import { rupees, signed, totalsOf } from '../lib/ledger';
+import { isLoan, rupees, signed, totalsOf } from '../lib/ledger';
+import { loansIn, personOf, samePerson } from '../lib/loans';
 import {
   answerQuestion, findEntry, nextQuestion, parseCommand, parseEdit, parseMessage, toDraft, toFields,
   type Command, type Draft, type Question,
@@ -18,8 +19,10 @@ import { EntriesTab } from './EntriesTab';
 import { HomeTab, type Result } from './HomeTab';
 import { Logo } from './Logo';
 import { MonthsTab } from './MonthsTab';
+import { PaidBackDialog } from './PaidBackDialog';
 import { ReportView } from './ReportView';
 import { ThemePicker } from './ThemePicker';
+import { WhoOwes } from './WhoOwes';
 
 const TABS = [
   { id: 'home', name: 'Home', icon: House },
@@ -34,6 +37,8 @@ interface Notice {
   problem?: boolean;
   /** Adds the month's current total, which is what a change is usually about. */
   showTotal?: boolean;
+  /** For a loan, adds what this person owes now instead. */
+  person?: string;
   undo?: () => Promise<Notice>;
 }
 
@@ -41,6 +46,8 @@ type Pending = { draft: Draft; question: Question };
 
 const today = () => toDateString(new Date());
 const summary = (e: Entry) => `#${e.number} ${e.description}, ${e.payment} ${rupees(signed(e))}`;
+/** The figure that a change to this entry affects. */
+const affected = (e: Entry): Partial<Notice> => (isLoan(e) ? { person: personOf(e.description) } : { showTotal: true });
 
 /** The tab lives in the address, so reload and the back button work. */
 function useTab(): [Tab, (tab: Tab) => void] {
@@ -71,6 +78,8 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
   const [editing, setEditing] = useState<string | null>(null);
   const [editError, setEditError] = useState('');
   const [month, setMonth] = useState<string | null>(null);
+  const [payer, setPayer] = useState<string | null>(null);
+  const [earlier, setEarlier] = useState<{ periodId: string; loans: Entry[]; problem: string } | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const pendingKey = `pending-${uid}`;
 
@@ -82,6 +91,22 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
       setList(snapshot);
     }, fail);
   }, [store]);
+
+  // Loans outlive the month they were made in. Closed months don't change, so they are read once.
+  const periodId = list?.period.id;
+  useEffect(() => {
+    if (!periodId) return undefined;
+    let current = true;
+    store.closedLoans()
+      .then((loans) => { if (current) setEarlier({ periodId, loans, problem: '' }); })
+      .catch((e) => { if (current) setEarlier({ periodId, loans: [], problem: describeError(e) }); });
+    return () => { current = false; };
+  }, [store, periodId]);
+  // Nothing is shown until they are read, because a balance without them would be wrong.
+  const loans = useMemo(
+    () => (list && earlier?.periodId === list.period.id ? loansIn([...earlier.loans, ...list.entries]) : null),
+    [list, earlier]);
+  const balanceOf = (person: string) => loans?.people.find((p) => samePerson(p.person, person)) ?? null;
 
   // Unanswered questions survive a reload, so an entry waiting for an answer isn't lost.
   useEffect(() => {
@@ -116,19 +141,19 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
 
   const restore = async (periodId: string, entry: Entry): Promise<Notice> => {
     await store.restore(periodId, entry.id);
-    return { text: `Restored ${summary(entry)}.`, showTotal: true };
+    return { text: `Restored ${summary(entry)}.`, ...affected(entry) };
   };
 
   const remove = async (periodId: string, entry: Entry): Promise<Notice> => {
     const removed = await store.remove(periodId, entry.id);
     setResult(null);
-    return { text: `Deleted ${summary(removed)}.`, showTotal: true, undo: () => restore(periodId, removed) };
+    return { text: `Deleted ${summary(removed)}.`, ...affected(removed), undo: () => restore(periodId, removed) };
   };
 
   const edit = async (periodId: string, entryId: string, changes: Partial<EntryFields>): Promise<Notice> => {
     const { after } = await store.edit(periodId, entryId, changes);
     setResult(null);
-    return { text: `Saved ${summary(after)}.`, showTotal: true };
+    return { text: `Saved ${summary(after)}.`, ...affected(after) };
   };
 
   const startNewMonth = async ({ period }: Snapshot): Promise<Notice> => {
@@ -175,7 +200,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
           setEditing(entry.id);
           return null;
         }
-        const parsed = parseEdit(command.rest, today());
+        const parsed = parseEdit(command.rest, today(), entry.category);
         return 'problem' in parsed
           ? { text: `${parsed.problem} Try "edit ${entry.number} cash 80", or "edit ${entry.number}" for a form.` }
           : edit(current.period.id, entry.id, parsed.changes);
@@ -187,7 +212,10 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
   const record = async ({ period, entries }: Snapshot, drafts: Draft[], waiting: Pending[]) => {
     const ready: EntryFields[] = [];
     const questions: Pending[] = [];
-    for (const draft of drafts) {
+    for (const typed of drafts) {
+      // "refund 500 Ravi" is a repayment when Ravi owes money.
+      const repaid = typed.kind === 'refund' && !typed.category && (balanceOf(personOf(typed.description))?.owed ?? 0) > 0;
+      const draft: Draft = repaid ? { ...typed, category: 'Lend' } : typed;
       const question = nextQuestion(draft, [...entries, ...ready], period, today());
       if (question) questions.push({ draft, question });
       else ready.push(toFields(draft)!);
@@ -233,9 +261,26 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
       const [added] = await record(list, [toDraft(fields)], pending);
       setResult(null);
       if (!added) return null; // It has a question to answer first.
-      return { text: `Added ${summary(added)}.`, showTotal: true, undo: () => remove(list.period.id, added) };
+      return { text: `Added ${summary(added)}.`, ...affected(added), undo: () => remove(list.period.id, added) };
     });
     if (worked) setPicked(NOTHING_PICKED);
+  };
+
+  const addPaidBack = async (fields: EntryFields) => {
+    const worked = list && await attempt(async () => {
+      const [added] = await store.add(list.period.id, [fields]);
+      setResult(null);
+      return { text: `Added ${summary(added)}.`, ...affected(added), undo: () => remove(list.period.id, added) };
+    }, setEditError);
+    if (worked) setPayer(null);
+  };
+
+  /** "Ravi owes ₹200." */
+  const standing = (person: string) => {
+    if (!loans || !person) return '';
+    const owed = balanceOf(person)?.owed ?? 0;
+    if (owed === 0) return `${person} owes nothing now.`;
+    return owed > 0 ? `${person} owes ${rupees(owed)}.` : `${person} has paid ${rupees(-owed)} more than you lent.`;
   };
 
   if (!list) {
@@ -253,6 +298,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
   const latest = entries.reduce((max, e) => (e.date > max ? e.date : max), '');
   const monthIsOver = latest !== '' && latest.slice(0, 7) < now.slice(0, 7);
   const edited = entries.find((e) => e.id === editing) ?? null;
+  const paying = payer === null ? null : balanceOf(payer);
   const openEditor = (entry: Entry) => {
     setEditError('');
     setEditing(entry.id);
@@ -291,6 +337,13 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
             onPick={setPicked} onAdd={(fields) => { void addPicked(fields); }} onTyping={setTyping}
             onText={setText} onSend={(value) => { void send(value); }} onDismiss={() => setResult(null)}
             onEdit={openEditor} onDelete={deleteEntry}
+            owedToMe={loans?.total ?? 0}
+            whoOwes={loans && (
+              <WhoOwes
+                loans={loans} entries={entries} today={now} busy={busy} problem={earlier?.problem ?? ''} onEdit={openEditor}
+                onPaidBack={(person) => { setEditError(''); setPayer(person); }}
+              />
+            )}
           />
         )}
         {tab === 'entries' && (
@@ -319,7 +372,7 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
       <div className="notice-area" role="status">
         {notice && (
           <div className={notice.problem ? 'notice bad' : 'notice'}>
-            <p>{notice.text}{notice.showTotal && <> This month: <strong>{rupees(totalsOf(entries).total)}</strong></>}</p>
+            <p>{notice.text}{notice.showTotal && <> This month: <strong>{rupees(totalsOf(entries).total)}</strong></>}{notice.person !== undefined && <> <strong>{standing(notice.person)}</strong></>}</p>
             {notice.undo && <button disabled={busy} onClick={() => attempt(notice.undo!)}>Undo</button>}
             <button className="icon-button" onClick={() => setNotice(null)} aria-label="Dismiss"><X size={18} /></button>
           </div>
@@ -335,6 +388,12 @@ export function Tracker({ uid, email, onSignOut }: { uid: string; email: string 
           onDelete={async () => {
             if (await attempt(() => remove(period.id, edited), setEditError)) setEditing(null);
           }}
+        />
+      )}
+      {paying && (
+        <PaidBackDialog
+          key={paying.person} balance={paying} today={now} disabled={busy} error={editError}
+          onSave={(fields) => { void addPaidBack(fields); }} onClose={() => setPayer(null)}
         />
       )}
     </div>

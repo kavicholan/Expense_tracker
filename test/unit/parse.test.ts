@@ -50,6 +50,15 @@ describe('entries', () => {
     ['cc 350 movie tickets', '12-23 CC 350 Movie tickets [Entertainment]'],
     ['gpay 500 lent to Ravi', '12-23 GPay 500 Lent to Ravi [Lend]'],
     ['cash 300 lent Ravi for lunch', '12-23 Cash 300 Lent Ravi for lunch [Lend]'],
+    ['Ravi paid back 500 GPay', '12-23 GPay -500 Ravi [Lend]'],
+    ['gpay 500 Ravi kumar has paid me back', '12-23 GPay -500 Ravi kumar [Lend]'],
+    ['yesterday Ravi gave back Cash 200', '12-22 Cash -200 Ravi [Lend]'],
+    ['Ravi paid me 500 back GPay', '12-23 GPay -500 Ravi [Lend]'],
+    ['GPay 500 paid back by Ravi', '12-23 GPay -500 Ravi [Lend]'],
+    ['cash 200 I paid back Ravi', '12-23 Cash 200 I paid back Ravi [Other]'],
+    ['GPay 500 lent', 'ask person'],
+    ['refund 500 lend GPay', 'ask person'],
+    ['paid back 500 Ravi', 'ask payment'],
     ['gpay 70 qwerty', '12-23 GPay 70 Qwerty [Other]'],
   ])('%s', (message, expected) => expect(read(message)).toEqual([expected]));
 
@@ -124,6 +133,7 @@ describe('never guesses', () => {
   test('text that is not an expense', () => {
     expect(read('hello')[0]).toMatch(/^problem: I couldn't read/);
     expect(read('received 500 from Ravi gpay')[0]).toMatch(/^problem: This looks like money you received/);
+    expect(read('got back 500 from Ravi gpay')[0]).toMatch(/^problem: This looks like money you received/);
     expect(read('cc -450 shoes')[0]).toMatch(/^problem: The amount is negative/);
   });
 });
@@ -204,6 +214,27 @@ describe('answers', () => {
   });
 });
 
+describe('loans without a name', () => {
+  const lent = draftOf('GPay 500 lent');
+  const question = nextQuestion(lent, [], period, TODAY)!;
+
+  test('ask who, in words that fit the direction', () => {
+    expect(question).toEqual({ field: 'person', text: 'Who did you lend ₹500 to?', options: [] });
+    expect(nextQuestion(draftOf('refund 500 lend GPay'), [], period, TODAY)!.text).toBe('Who paid you back ₹500?');
+  });
+
+  test.each(['Ravi', 'ravi', 'to Ravi', 'lent to Ravi'])('"%s" answers it', (reply) => {
+    const { draft } = answerQuestion(lent, question, reply) as { draft: Draft };
+    expect(nextQuestion(draft, [], period, TODAY)).toBeNull();
+    expect(toFields(draft)).toMatchObject({ description: 'Ravi', category: 'Lend', amount: 50000, payment: 'GPay' });
+  });
+
+  test('a new entry or a reply without a name does not', () => {
+    expect(answerQuestion(lent, question, 'Cash 60 tea')).toBeNull();
+    expect(answerQuestion(lent, question, 'lent')).toBeNull();
+  });
+});
+
 describe('commands', () => {
   test.each([
     ['report', { type: 'report' }],
@@ -233,6 +264,13 @@ describe('commands', () => {
     ['cc 500 groceries 5 Dec', { payment: 'CC', amount: 50000, category: 'Groceries', date: '2026-12-05' }],
     ['refund', { kind: 'refund' }],
   ])('edit %s', (rest, changes) => expect(parseEdit(rest, TODAY)).toEqual({ changes }));
+
+  test('naming the person on a loan keeps it a loan', () => {
+    expect(parseEdit('Ravi', TODAY, 'Lend')).toEqual({ changes: { description: 'Ravi' } });
+    expect(parseEdit('description phone for Ravi', TODAY, 'Lend')).toEqual({ changes: { description: 'Phone for Ravi' } });
+    expect(parseEdit('category food', TODAY, 'Lend')).toEqual({ changes: { category: 'Food' } });
+    expect(parseEdit('Ravi', TODAY, 'Food')).toEqual({ changes: { description: 'Ravi', category: 'Other' } });
+  });
 
   test('unclear edits are reported', () => {
     expect(parseEdit('cc gpay', TODAY)).toHaveProperty('problem');

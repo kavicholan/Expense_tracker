@@ -3,12 +3,10 @@
 import { ArrowLeft, History, Search } from 'lucide-react';
 import { useState } from 'react';
 import { shortDate } from '../lib/dates';
-import { rupees, signed } from '../lib/ledger';
+import { describeTotal } from '../lib/ledger';
 import { PAYMENT_NAMES, PAYMENTS, type DeletedEntry, type Entry, type Payment } from '../lib/types';
 import { DeletedList } from './DeletedList';
 import { EntryList, PaymentName } from './EntryList';
-
-const total = (entries: Entry[]) => entries.reduce((sum, e) => sum + signed(e), 0);
 
 export function EntriesTab({ entries, deleted, today, busy, onEdit, onDelete, onRestore }: {
   entries: Entry[];
@@ -80,7 +78,7 @@ export function EntriesTab({ entries, deleted, today, busy, onEdit, onDelete, on
       </div>
       <div className="list-summary">
         <p className="quiet" role="status">
-          {shown.length === 1 ? '1 entry' : `${shown.length} entries`}, {rupees(total(shown))}
+          {shown.length === 1 ? '1 entry' : `${shown.length} entries`}, {describeTotal(shown)}
         </p>
         {deletedButton}
       </div>
@@ -89,7 +87,7 @@ export function EntriesTab({ entries, deleted, today, busy, onEdit, onDelete, on
         const day = shown.filter((e) => e.date === date).sort((a, b) => b.number - a.number);
         return (
           <section key={date} className="card">
-            <header><h2>{date === today ? 'Today' : shortDate(date, today)}</h2><span className="amount">{rupees(total(day))}</span></header>
+            <header><h2>{date === today ? 'Today' : shortDate(date, today)}</h2><span className="amount">{describeTotal(day)}</span></header>
             <EntryList entries={day} today={today} showDate={false} disabled={busy} onEdit={onEdit} onDelete={onDelete} />
           </section>
         );

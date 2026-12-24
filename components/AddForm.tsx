@@ -26,6 +26,7 @@ export function AddForm({ picked, today, busy, onPick, onAdd }: {
   onAdd: (fields: EntryFields) => void;
 }) {
   const [problem, setProblem] = useState('');
+  const lending = picked.category === 'Lend';
   const pick = (change: Partial<Picked>) => onPick({ ...picked, ...change });
 
   const submit = (event: FormEvent) => {
@@ -63,12 +64,12 @@ export function AddForm({ picked, today, busy, onPick, onAdd }: {
           <input type="date" required max={today} value={picked.date || today} onChange={(e) => pick({ date: e.target.value })} />
         </label>
       </div>
-      <label className="field">Note (optional)
-        <input autoComplete="off" placeholder="Tea, petrol, phone bill" maxLength={MAX_DESCRIPTION} value={picked.note} onChange={(e) => pick({ note: e.target.value })} />
+      <label className="field">{!lending ? 'Note (optional)' : picked.refund ? 'Who paid you back?' : 'Who did you lend it to?'}
+        <input required={lending} autoComplete="off" placeholder={lending ? 'Name' : 'Tea, petrol, phone bill'} maxLength={MAX_DESCRIPTION} value={picked.note} onChange={(e) => pick({ note: e.target.value })} />
       </label>
       {problem && <p className="problem" role="alert">{problem}</p>}
       <div className="add-row">
-        <label className="check"><input type="checkbox" checked={picked.refund} onChange={(e) => pick({ refund: e.target.checked })} /> This is a refund</label>
+        <label className="check"><input type="checkbox" checked={picked.refund} onChange={(e) => pick({ refund: e.target.checked })} /> {lending ? 'Money paid back' : 'This is a refund'}</label>
         <button className="primary" disabled={busy}>{busy ? 'Saving…' : 'Add'}</button>
       </div>
     </form>
